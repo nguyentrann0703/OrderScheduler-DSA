@@ -1,0 +1,9 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+BR01,2,0,6,18,Combo khăn tắm gia đình,Standard
+BR02,5,0,4,9,Tai nghe không dây hỏa tốc,Shopee Express
+BR03,3,0,2,14,Kính cường lực điện thoại,TikTok Shop
+BR04,4,0,5,11,Kem chống nắng nhập khẩu,Lazada Instant
+BR05,1,10,7,28,Bộ nồi inox 3 chiếc,Standard
+BR06,5,10,3,15,Đồng hồ thể thao thông minh,Shopee Express
+BR07,3,10,4,21,Sách thuật toán ứng dụng,Web VIP
+BR08,4,10,2,14,Pin sạc dự phòng gọn nhẹ,Lazada Instant

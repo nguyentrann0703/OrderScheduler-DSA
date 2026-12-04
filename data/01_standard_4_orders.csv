@@ -1,0 +1,5 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+A,3,0,6,8,Đơn hàng chuẩn A (tính tay),Shopee
+B,5,0,2,4,Đơn hàng chuẩn B (tính tay),Shopee Express
+C,1,0,8,20,Đơn hàng chuẩn C (tính tay),Standard
+D,4,0,3,9,Đơn hàng chuẩn D (tính tay),Lazada Instant

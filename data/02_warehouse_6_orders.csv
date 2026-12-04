@@ -1,0 +1,7 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+DH001,2,0,10,14,Combo đồ gia dụng 5 món,Standard
+DH002,5,0,7,12,Điện thoại VIP chống sốc,Shopee Express
+DH003,3,0,3,15,Phụ kiện cáp sạc nhanh,TikTok Shop
+DH004,4,0,5,10,Mỹ phẩm hỏa tốc,Lazada Instant
+DH005,1,0,2,18,Ốp lưng điện thoại,Standard
+DH006,5,0,4,20,Đồng hồ thông minh VIP,Web VIP

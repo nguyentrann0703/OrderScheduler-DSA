@@ -1,0 +1,7 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+B02,4,2,5,20,Cùng Priority=4 Proc=5 DL=20 (đến phút 2 sau B01),Shopee
+A10,4,0,5,20,Cùng Priority=4 Proc=5 DL=20 (đến phút 0 sau A02 theo từ điển),Shopee Express
+C09,2,0,4,25,Cùng Priority=2 Proc=4 DL=25 (đến phút 0 sau C01 theo từ điển),Standard
+A02,4,0,5,20,Cùng Priority=4 Proc=5 DL=20 (đến phút 0 trước A10 theo từ điển),Web VIP
+B01,4,2,5,20,Cùng Priority=4 Proc=5 DL=20 (đến phút 2 trước B02 theo từ điển),Lazada Instant
+C01,2,0,4,25,Cùng Priority=2 Proc=4 DL=25 (đến phút 0 trước C09 theo từ điển),TikTok Shop

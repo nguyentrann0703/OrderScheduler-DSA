@@ -1,0 +1,6 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+DH01,5,0,5,6,Đơn cồng kềnh hạn siêu gấp,Shopee Express
+DH02,4,0,4,7,Đơn mỹ phẩm hỏa tốc,Lazada Instant
+DH03,3,0,3,8,Đơn phụ kiện giao nhanh,TikTok Shop
+DH04,3,0,3,10,Đơn thời trang trong ngày,Shopee
+DH05,2,0,3,13,Đơn văn phòng phẩm,Web VIP

@@ -1,0 +1,7 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+OV01,5,0,6,3,Máy lọc không khí mini quá tải,Shopee Express
+OV02,4,0,7,4,Nồi chiên không dầu 6L quá tải,Lazada Instant
+OV03,3,0,8,5,Lò vi sóng điện tử quá tải,Standard
+OV04,5,0,6,2,Màn hình máy tính 24 inch quá tải,Web VIP
+OV05,2,0,9,5,Bộ bàn ghế gấp gọn quá tải,Standard
+OV06,4,0,10,4,Máy hút bụi cầm tay quá tải,TikTok Shop

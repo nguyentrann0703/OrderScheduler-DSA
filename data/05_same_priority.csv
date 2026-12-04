@@ -1,0 +1,7 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+SP01,3,0,5,12,Áo thun cotton trơn,Shopee
+SP02,3,2,3,10,Bình nước thể thao,TikTok Shop
+SP03,3,5,7,18,Đèn bàn học chống cận,Standard
+SP04,3,5,2,14,Cáp chuyển đổi USB-C,Web VIP
+SP05,3,12,4,22,Chuột không dây văn phòng,Shopee
+SP06,3,15,6,26,Túi đựng laptop 14 inch,Standard

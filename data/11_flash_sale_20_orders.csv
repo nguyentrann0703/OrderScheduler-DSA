@@ -1,0 +1,21 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+FS0001,2,0,8,22,Tai nghe Bluetooth chống ồn,TikTok Shop
+FS0002,5,2,3,12,Bàn phím cơ không dây,Standard
+FS0003,1,5,8,28,Sách kỹ năng lập trình,Lazada Instant
+FS0004,1,5,6,21,Tai nghe Bluetooth chống ồn,TikTok Shop
+FS0005,1,3,7,24,Điện thoại thông minh,Standard
+FS0006,5,2,4,18,Giày thể thao chạy bộ,Shopee Express
+FS0007,4,0,3,7,Điện thoại thông minh,Web VIP
+FS0008,3,0,4,8,Combo mỹ phẩm dưỡng da,TikTok Shop
+FS0009,3,5,4,20,Điện thoại thông minh,Standard
+FS0010,1,3,2,22,Bộ đồ gia dụng nhà bếp,Standard
+FS0011,2,74,10,90,Giày thể thao chạy bộ,Shopee Express
+FS0012,2,78,4,94,Bộ đồ gia dụng nhà bếp,Standard
+FS0013,4,75,3,90,Bình giữ nhiệt inox,Shopee
+FS0014,3,74,10,89,Bàn phím cơ không dây,Lazada Instant
+FS0015,5,77,9,93,Bàn phím cơ không dây,Shopee
+FS0016,1,79,11,97,Điện thoại thông minh,Web VIP
+FS0017,5,79,8,92,Áo khoác chống nắng,Standard
+FS0018,2,74,10,93,Áo khoác chống nắng,TikTok Shop
+FS0019,5,78,9,97,Bàn phím cơ không dây,Lazada Instant
+FS0020,5,74,5,88,Sách kỹ năng lập trình,Shopee Express
