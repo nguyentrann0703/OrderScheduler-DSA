@@ -15,10 +15,10 @@ OrderScheduler-DSA/
 ├── README.md
 ├── data/                       # 12 bộ dữ liệu CSV 7 cột (chuẩn, ca biên, phản ví dụ, Flash Sale, 1.000 đơn)
 ├── src/
-│   ├── OrderScheduler.Core/    # Thư viện lõi: Models, MinHeap<T> tự cài, Comparers, Schedulers, CsvOrderLoader, OrderDataGenerator
-│   └── OrderScheduler.App/     # Ứng dụng Console (menu tiếng Việt + cờ CLI cho demo bảo vệ 3 phút)
+│   ├── OrderScheduler.Core/    # Thư viện lõi: Models, MinHeap<T> tự cài, Comparers, Schedulers, Benchmark, CsvOrderLoader, OrderDataGenerator
+│   └── OrderScheduler.App/     # Ứng dụng Console (menu tiếng Việt + cờ CLI cho demo bảo vệ & benchmark)
 └── tests/
-    └── OrderScheduler.Tests/   # Bộ kiểm thử xUnit (MinHeap, đúng đắn, ca biên, Moore-Hodgson + vét cạn, 12 file CSV)
+    └── OrderScheduler.Tests/   # Bộ kiểm thử xUnit (MinHeap, đúng đắn, ca biên, Moore-Hodgson + vét cạn, BenchmarkRunner, 12 file CSV)
 ```
 
 ---
@@ -56,6 +56,20 @@ dotnet run --project src/OrderScheduler.App -c Release -- --compare data/11_flas
 # 5. Mở menu tương tác tiếng Việt
 dotnet run --project src/OrderScheduler.App -c Release
 ```
+
+---
+
+## Đo hiệu năng thực nghiệm (Release Benchmark)
+Chạy ở chế độ **Release** (dùng `Stopwatch`, có lượt warm-up trước khi đo, không in Console trong vòng đo) để xuất 3 file CSV chuẩn UTF-8 (không BOM) vào `docs/ket-qua-do/`:
+
+```bash
+dotnet run -c Release --project src/OrderScheduler.App -- --benchmark docs/ket-qua-do
+```
+
+Ba file CSV đầu ra gồm:
+1. `benchmark_scaling.csv` — Thời gian chạy (`AvgMs`, `MedianMs`, `GrowthVsPrev`) từ $n = 100$ tới $100.000$ (`LinearScan` tự dừng/bỏ qua có ghi `Skipped_O_n2` ở cỡ lớn, đối chiếu khớp 100% với `HeapScheduler`).
+2. `benchmark_scenarios.csv` — So sánh 5 kịch bản dữ liệu tại $n = 5.000$ (`Random`, `SamePriority`, `PreSorted`, `ReverseSorted`, `FlashSalePeak`), chứng minh `OneTimeSort` lệch `Heap` khi có đơn đến động.
+3. `benchmark_quality_static.csv` — So sánh chất lượng lịch (5 chiến lược `FIFO`, `Priority`, `SJF`, `EDF`, `Moore-Hodgson`) trên bộ `01`, `02`, `09` và lô tĩnh $n = 1.000$.
 
 ---
 
