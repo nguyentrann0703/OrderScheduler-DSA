@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using OrderScheduler.Core.Benchmark;
 using OrderScheduler.Core.Comparers;
 using OrderScheduler.Core.IO;
 using OrderScheduler.Core.Models;
@@ -26,6 +27,7 @@ internal static class Program
                 case "--demo-edge": RunEdgeDemo(); return 0;
                 case "--compare" when args.Length >= 2: RunCompare(args[1], showBruteForce: false, checkOneTimeSort: true); return 0;
                 case "--moore" when args.Length >= 2: return RunMooreComparison(args[1]);
+                case "--benchmark": RunBenchmark(args.Length >= 2 ? args[1] : "docs/ket-qua-do"); return 0;
                 default:
                     Console.Error.WriteLine($"Lệnh không hợp lệ hoặc thiếu tham số: {string.Join(' ', args)}");
                     PrintUsage(); return 1;
@@ -40,6 +42,7 @@ internal static class Program
         "  --demo-edge       Demo ca biên (nhảy đồng hồ, đến động & luật phá hòa)\n" +
         "  --compare <csv>   So sánh 4 chiến lược + đối chiếu Heap vs LinearScan\n" +
         "  --moore <csv>     Đối chiếu EDF vs Moore-Hodgson trên lô đầu ca\n" +
+        "  --benchmark [dir] Chạy đo hiệu năng Release và xuất 3 file CSV (mặc định docs/ket-qua-do)\n" +
         "  --help            Hiển thị hướng dẫn (không truyền cờ để mở menu)");
 
     private static void RunInteractiveMenu()
@@ -53,8 +56,9 @@ internal static class Program
                               "  4. Đối chiếu EDF vs Moore-Hodgson + Vét cạn (data/09)\n" +
                               "  5. So sánh 4 chiến lược trên file CSV bất kỳ\n" +
                               "  6. Đối chiếu EDF vs Moore-Hodgson trên file CSV bất kỳ\n" +
-                              "  7. Liệt kê các file CSV mẫu trong data/\n  0. Thoát");
-            Console.Write("Chọn (0-7): ");
+                              "  7. Liệt kê các file CSV mẫu trong data/\n" +
+                              "  8. Chạy đo hiệu năng (Benchmark -> 3 file CSV)\n  0. Thoát");
+            Console.Write("Chọn (0-8): ");
             string? choice = Console.ReadLine();
             if (choice is null) break;
 
@@ -69,8 +73,9 @@ internal static class Program
                     case "5": Console.Write("Đường dẫn CSV: "); RunPrompt(p => RunCompare(p, false, true)); break;
                     case "6": Console.Write("Đường dẫn CSV đầu ca: "); RunPrompt(p => RunMooreComparison(p)); break;
                     case "7": ListDataFiles(); break;
+                    case "8": Console.Write("Thư mục xuất CSV (Enter = docs/ket-qua-do): "); string? d = Console.ReadLine(); RunBenchmark(string.IsNullOrWhiteSpace(d) ? "docs/ket-qua-do" : d.Trim()); break;
                     case "0": return;
-                    default: Console.WriteLine("Vui lòng nhập số từ 0 đến 7."); break;
+                    default: Console.WriteLine("Vui lòng nhập số từ 0 đến 8."); break;
                 }
             }
             catch (Exception ex) { Console.WriteLine($"[LỖI] {ex.Message}"); }
@@ -165,6 +170,14 @@ internal static class Program
         Console.WriteLine($"\nNhận xét: EDF có {edf.LateCount} đơn trễ (Max Trễ = {edf.MaxLateness}), Moore-Hodgson có {moore.LateCount} đơn trễ (Max Trễ = {moore.MaxLateness}).");
         PrintBruteForce(orders);
         return 0;
+    }
+
+    private static void RunBenchmark(string outputDir)
+    {
+        string dataDir = Path.GetDirectoryName(ResolveDataPath("data/01_standard_4_orders.csv"))!;
+        Console.WriteLine($"Đang chạy benchmark -> {Path.GetFullPath(outputDir)} ...");
+        BenchmarkSummary s = BenchmarkRunner.RunAll(outputDir, dataDir);
+        Console.WriteLine($"Hoàn tất! Đã xuất 3 file CSV:\n  - {s.ScalingCsvPath}\n  - {s.ScenariosCsvPath}\n  - {s.QualityStaticCsvPath}");
     }
 
     private static void ListDataFiles()
