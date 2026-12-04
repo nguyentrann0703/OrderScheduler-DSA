@@ -1,0 +1,8 @@
+OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
+DH01,2,0,5,14,Đơn thường đầu ca,Standard
+DH02,5,2,3,10,Đơn hỏa tốc đến trong lúc đang gói DH01,Shopee Express
+DH03,3,3,2,12,Đơn phụ kiện nhỏ đến trong đợt 1,TikTok Shop
+DH04,4,25,6,35,Đơn mỹ phẩm đợt trưa sau khoảng vắng,Lazada Instant
+DH05,5,25,4,32,Đơn VIP đợt trưa đến cùng phút 25,Shopee Express
+DH06,1,27,3,38,Đơn thường đến giữa đợt trưa,Standard
+DH07,3,50,5,60,Đơn cuối ngày sau khoảng vắng thứ hai,Web VIP

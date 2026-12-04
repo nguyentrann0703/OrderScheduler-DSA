@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 .DS_Store
 *.user
 *.suo
+
+# Tam chua commit docs/ len Git cho toi cuoi du an khi duoc nhom truong cho phep
+/docs/
