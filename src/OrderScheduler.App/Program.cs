@@ -22,11 +22,11 @@ internal static class Program
 
             switch (args[0].Trim().ToLowerInvariant())
             {
-                case "--help" or "-h": PrintUsage(); return 0;
-                case "--demo-standard": RunStandardDemo(); return 0;
-                case "--demo-edge": RunEdgeDemo(); return 0;
-                case "--compare" when args.Length >= 2: RunCompare(args[1], showBruteForce: false, checkOneTimeSort: true); return 0;
-                case "--benchmark": RunBenchmark(args.Length >= 2 ? args[1] : "docs/ket-qua-do"); return 0;
+                case "--help" or "-h" when args.Length == 1: PrintUsage(); return 0;
+                case "--demo-standard" when args.Length == 1: RunStandardDemo(); return 0;
+                case "--demo-edge" when args.Length == 1: RunEdgeDemo(); return 0;
+                case "--compare" when args.Length == 2: RunCompare(args[1], showBruteForce: false); return 0;
+                case "--benchmark" when args.Length <= 2: RunBenchmark(args.Length >= 2 ? args[1] : "docs/ket-qua-do"); return 0;
                 default:
                     Console.Error.WriteLine($"Lệnh không hợp lệ hoặc thiếu tham số: {string.Join(' ', args)}");
                     PrintUsage(); return 1;
@@ -63,9 +63,9 @@ internal static class Program
                 switch (choice.Trim())
                 {
                     case "1": RunStandardDemo(); break;
-                    case "2": RunCompare("data/01_standard_4_orders.csv", showBruteForce: true, checkOneTimeSort: true); break;
+                    case "2": RunCompare("data/01_standard_4_orders.csv", showBruteForce: true); break;
                     case "3": RunEdgeDemo(); break;
-                    case "4": Console.Write("Đường dẫn CSV: "); RunPrompt(p => RunCompare(p, false, true)); break;
+                    case "4": Console.Write("Đường dẫn CSV: "); RunPrompt(p => RunCompare(p, false)); break;
                     case "5": ListDataFiles(); break;
                     case "6": Console.Write("Thư mục xuất CSV (Enter = docs/ket-qua-do): "); string? d = Console.ReadLine(); RunBenchmark(string.IsNullOrWhiteSpace(d) ? "docs/ket-qua-do" : d.Trim()); break;
                     case "0": return;
@@ -78,9 +78,8 @@ internal static class Program
 
     private static void RunStandardDemo()
     {
-        RunCompare("data/02_warehouse_6_orders.csv", showBruteForce: true, checkOneTimeSort: false,
+        RunCompare("data/02_warehouse_6_orders.csv", showBruteForce: true,
             customTitle: "DEMO CHUẨN BẢO VỆ: BỘ 6 ĐƠN KHO TMĐT (ArrivalTime = 0)");
-        Console.WriteLine("\n[Kiểm chứng] HeapScheduler và LinearScanScheduler trùng khớp 100% ở cả 4 chiến lược; FifoQueueScheduler trùng khớp FIFO.");
     }
 
     private static void RunEdgeDemo()
@@ -93,14 +92,10 @@ internal static class Program
         foreach (SchedulingStrategy s in new[] { SchedulingStrategy.HighestPriorityFirst, SchedulingStrategy.ShortestJobFirst })
         {
             ScheduleResult heap = RunAndVerifyHeap(gapOrders, s);
-            ScheduleResult sort = new OneTimeSortScheduler(s).Schedule(gapOrders);
             edgeSummary.Add(heap);
-            edgeSummary.Add(sort);
             ConsoleTablePrinter.PrintScheduleResult(heap);
-            ConsoleTablePrinter.PrintScheduleResult(sort);
-            Console.WriteLine($"-> {heap.StrategyName}: Heap == LinearScan | Heap vs OneTimeSort = {(SchedulesMatch(heap, sort) ? "Khớp" : "KHÁC (do đơn đến động)")}");
         }
-        ConsoleTablePrinter.PrintComparisonSummary("SO SÁNH HEAP VS ONE-TIME SORT KHI CÓ ĐƠN ĐẾN DẦN", edgeSummary);
+        ConsoleTablePrinter.PrintComparisonSummary("TỔNG HỢP PRIORITY VÀ SJF TRÊN BỘ 07", edgeSummary);
 
         List<Order> tieOrders = CsvOrderLoader.LoadFromFile(ResolveDataPath("data/10_tie_breaker_check.csv"));
         ConsoleTablePrinter.PrintOrdersTable("Bộ 10: Luật phá hòa (ArrivalTime -> OrderId)", tieOrders);
@@ -108,7 +103,7 @@ internal static class Program
         ConsoleTablePrinter.PrintComparisonSummary("TỔNG HỢP LUẬT PHÁ HÒA TRÊN BỘ 10", tieSummary);
     }
 
-    private static void RunCompare(string inputPath, bool showBruteForce, bool checkOneTimeSort, string? customTitle = null)
+    private static void RunCompare(string inputPath, bool showBruteForce, string? customTitle = null)
     {
         string path = ResolveDataPath(inputPath);
         List<Order> orders = CsvOrderLoader.LoadFromFile(path);
@@ -116,23 +111,13 @@ internal static class Program
         ConsoleTablePrinter.PrintOrdersTable("Dữ liệu đầu vào", orders);
 
         var summary = new List<ScheduleResult>();
-        ScheduleResult queue = new FifoQueueScheduler().Schedule(orders);
 
         foreach (SchedulingStrategy s in AllStrategies)
         {
             ScheduleResult heap = RunAndVerifyHeap(orders, s);
-            ScheduleResult shown = s == SchedulingStrategy.Fifo ? queue : heap;
-            if (s == SchedulingStrategy.Fifo) VerifyEquivalent(queue, heap);
-            summary.Add(shown);
-            ConsoleTablePrinter.PrintScheduleResult(shown);
-
-            if (checkOneTimeSort)
-            {
-                ScheduleResult sort = new OneTimeSortScheduler(s).Schedule(orders);
-                bool sameSort = SchedulesMatch(heap, sort);
-                Console.WriteLine($"[{heap.StrategyName}] Heap == LinearScan | Heap vs OneTimeSort = {(sameSort ? "KHỚP" : "KHÁC (ArrivalTime > 0)")}");
-                if (!sameSort) summary.Add(sort);
-            }
+            summary.Add(heap);
+            ConsoleTablePrinter.PrintScheduleResult(heap);
+            Console.WriteLine($"[{heap.StrategyName}] Heap == LinearScan");
         }
 
         ConsoleTablePrinter.PrintComparisonSummary("BẢNG SO SÁNH TỔNG HỢP", summary);
