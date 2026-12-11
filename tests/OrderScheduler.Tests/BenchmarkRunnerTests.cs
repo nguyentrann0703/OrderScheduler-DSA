@@ -34,7 +34,7 @@ public sealed class BenchmarkRunnerTests
                 repeats: 2);
 
             string[] scaling = ReadAndValidateCsv(summary.ScalingCsvPath,
-                "N,InputType,Algorithm,Strategy,Runs,Status,AvgMs,MedianMs,GrowthVsPrev,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 16, 13);
+                "N,InputType,Algorithm,Strategy,Runs,Status,AvgMs,MedianMs,GrowthVsPrev,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 7, 13);
             string[] scenarios = ReadAndValidateCsv(summary.ScenariosCsvPath,
                 "Scenario,N,Algorithm,Strategy,Runs,AvgMs,MedianMs,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 26, 11);
             string[] quality = ReadAndValidateCsv(summary.QualityStaticCsvPath,
