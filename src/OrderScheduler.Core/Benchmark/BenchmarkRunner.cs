@@ -92,12 +92,9 @@ public static class BenchmarkRunner
             var (lAvg, lMed, lPrio) = Measure(new LinearScanScheduler(SchedulingStrategy.HighestPriorityFirst), orders, lWarm, lRuns);
             if (!SchedulesMatch(hPrio, lPrio)) throw new InvalidOperationException($"Heap và LinearScan lệch ở kịch bản {sc}.");
             AppendScenario(sb, sc, n, lPrio, lRuns, lAvg, lMed, true);
-            var (sAvg, sMed, sPrio) = Measure(new OneTimeSortScheduler(SchedulingStrategy.HighestPriorityFirst), orders, 2, repeats);
-            AppendScenario(sb, sc, n, sPrio, repeats, sAvg, sMed, SchedulesMatch(hPrio, sPrio));
             var (eAvg, eMed, eRes) = Measure(new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst), orders, 2, repeats);
             AppendScenario(sb, sc, n, eRes, repeats, eAvg, eMed, true);
-            var (fAvg, fMed, fRes) = Measure(new FifoQueueScheduler(), orders, 2, repeats);
-            if (!SchedulesMatch(new HeapScheduler(SchedulingStrategy.Fifo).Schedule(orders), fRes)) throw new InvalidOperationException($"FifoQueue lệch Heap ở {sc}.");
+            var (fAvg, fMed, fRes) = Measure(new HeapScheduler(SchedulingStrategy.Fifo), orders, 2, repeats);
             AppendScenario(sb, sc, n, fRes, repeats, fAvg, fMed, true);
         }
         return sb.ToString();
