@@ -106,14 +106,12 @@ public static class BenchmarkRunner
         var batches = new (string Name, List<Order> Orders)[] {
             ("01_standard_4_orders", CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "01_standard_4_orders.csv"))),
             ("02_warehouse_6_orders", CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "02_warehouse_6_orders.csv"))),
-            ("09_edf_vs_moore_hodgson", CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "09_edf_vs_moore_hodgson.csv"))),
             ($"static_random_{staticQualitySize}", OrderDataGenerator.Generate(staticQualitySize, DatasetScenario.Random, seed, staticBatch: true))
         };
-        IScheduler[] schedulers = { new FifoQueueScheduler(), new HeapScheduler(SchedulingStrategy.HighestPriorityFirst), new HeapScheduler(SchedulingStrategy.ShortestJobFirst), new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst), new MooreHodgsonScheduler() };
         foreach (var (name, orders) in batches)
-            foreach (IScheduler s in schedulers)
+            foreach (SchedulingStrategy strategy in Enum.GetValues<SchedulingStrategy>())
             {
-                ScheduleResult r = s.Schedule(orders);
+                ScheduleResult r = new HeapScheduler(strategy).Schedule(orders);
                 double onTime = r.TotalOrders == 0 ? 100.0 : (r.TotalOrders - r.LateCount) * 100.0 / r.TotalOrders;
                 int makespan = r.ScheduledOrders.Count == 0 ? 0 : r.ScheduledOrders[^1].FinishTime;
                 sb.Append(string.Format(Inv, "{0},{1},{2},{3},{4:F2},{5},{6},{7},{8:F2},{9}\n", name, r.TotalOrders, r.StrategyName, r.AlgorithmName, r.AverageWaitingTime, r.MaxLateness, r.TotalLateness, r.LateCount, onTime, makespan));
