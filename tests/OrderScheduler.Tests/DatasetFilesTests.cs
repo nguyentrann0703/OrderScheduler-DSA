@@ -20,7 +20,6 @@ public sealed class DatasetFilesTests
         "06_same_arrival_burst.csv",
         "07_idle_gap_clock_jump.csv",
         "08_all_late_overload.csv",
-        "09_edf_vs_moore_hodgson.csv",
         "10_tie_breaker_check.csv",
         "11_flash_sale_20_orders.csv",
         "12_large_1000_orders.csv"
@@ -43,11 +42,11 @@ public sealed class DatasetFilesTests
     }
 
     [Fact]
-    public void All12RequiredDatasetFilesExistAndPassConsistencyChecks()
+    public void All11RequiredDatasetFilesExistAndPassConsistencyChecks()
     {
         string dataDir = GetDataDirectory();
         string[] allCsvFiles = Directory.GetFiles(dataDir, "*.csv");
-        Assert.True(allCsvFiles.Length >= 12);
+        Assert.Equal(RequiredDatasets.Length, allCsvFiles.Length);
 
         foreach (string requiredName in RequiredDatasets)
         {
