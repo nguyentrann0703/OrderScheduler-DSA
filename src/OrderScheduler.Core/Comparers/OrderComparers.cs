@@ -40,13 +40,6 @@ public static class OrderComparers
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
     }
 
-    // Đảo dấu ProcessingTime để tái sử dụng MinHeap thành Max-Heap trong Moore-Hodgson
-    public static int MaxProcessingTime(Order a, Order b)
-    {
-        int cmp = b.ProcessingTime.CompareTo(a.ProcessingTime);
-        return cmp != 0 ? cmp : CompareTieBreaker(a, b);
-    }
-
     public static Comparison<Order> GetComparison(SchedulingStrategy strategy) => strategy switch
     {
         SchedulingStrategy.Fifo => Fifo,
