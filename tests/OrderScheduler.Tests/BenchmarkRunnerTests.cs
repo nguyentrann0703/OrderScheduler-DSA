@@ -34,20 +34,31 @@ public sealed class BenchmarkRunnerTests
                 repeats: 2);
 
             string[] scaling = ReadAndValidateCsv(summary.ScalingCsvPath,
-                "N,InputType,Algorithm,Strategy,Runs,Status,AvgMs,MedianMs,GrowthVsPrev,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 16, 13);
+                "N,InputType,Algorithm,Strategy,Runs,Status,AvgMs,MedianMs,GrowthVsPrev,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 7, 13);
             string[] scenarios = ReadAndValidateCsv(summary.ScenariosCsvPath,
-                "Scenario,N,Algorithm,Strategy,Runs,AvgMs,MedianMs,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 26, 11);
+                "Scenario,N,Algorithm,Strategy,Runs,AvgMs,MedianMs,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness", 21, 11);
             string[] quality = ReadAndValidateCsv(summary.QualityStaticCsvPath,
-                "Dataset,N,Strategy,Algorithm,AvgWaitingTime,MaxLateness,TotalLateness,LateCount,OnTimeRatePct,Makespan", 21, 10);
+                "Dataset,N,Strategy,Algorithm,AvgWaitingTime,MaxLateness,TotalLateness,LateCount,OnTimeRatePct,Makespan", 13, 10);
 
             Assert.Contains(scaling, line => line.StartsWith("100,Dynamic_Random,LinearScanScheduler,Priority,0,Skipped_O_n2,", StringComparison.Ordinal));
             Assert.Contains(scaling, line => line.StartsWith("50,Dynamic_Random,LinearScanScheduler,Priority,2,OK,", StringComparison.Ordinal) && line.Contains(",true,", StringComparison.Ordinal));
 
-            Assert.Contains(scenarios, line => line.StartsWith("FlashSalePeak,60,LinearScanScheduler,Priority,", StringComparison.Ordinal) && line.Contains(",true,", StringComparison.Ordinal));
-            Assert.Contains(scenarios, line => line.StartsWith("FlashSalePeak,60,OneTimeSortScheduler,Priority,", StringComparison.Ordinal) && line.Contains(",false,", StringComparison.Ordinal));
+            foreach (string scenario in new[] { "Random", "SamePriority", "PreSorted", "ReverseSorted", "FlashSalePeak" })
+            {
+                foreach (string pair in new[] { "HeapScheduler,Priority", "LinearScanScheduler,Priority", "HeapScheduler,EDF", "HeapScheduler,FIFO" })
+                {
+                    Assert.Contains(scenarios, line => line.StartsWith($"{scenario},60,{pair},", StringComparison.Ordinal)
+                        && line.Split(',')[7] == "true");
+                }
+            }
 
-            Assert.Contains(quality, line => line.StartsWith("09_edf_vs_moore_hodgson,5,EDF,HeapScheduler,", StringComparison.Ordinal) && line.Split(',')[7] == "4");
-            Assert.Contains(quality, line => line.StartsWith("09_edf_vs_moore_hodgson,5,Moore-Hodgson,MooreHodgsonScheduler,", StringComparison.Ordinal) && line.Split(',')[7] == "1");
+            foreach (string batch in new[] { "01_standard_4_orders,4", "02_warehouse_6_orders,6", "static_random_50,50" })
+            {
+                foreach (string strategy in new[] { "FIFO", "Priority", "SJF", "EDF" })
+                {
+                    Assert.Contains(quality, line => line.StartsWith($"{batch},{strategy},HeapScheduler,", StringComparison.Ordinal));
+                }
+            }
         }
         finally
         {

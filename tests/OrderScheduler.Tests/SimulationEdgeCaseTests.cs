@@ -13,24 +13,19 @@ public sealed class SimulationEdgeCaseTests
     public void EmptyOrderList_AllSchedulersReturnEmptyResultWithoutError()
     {
         var empty = Array.Empty<Order>();
-        IScheduler[] schedulers =
+        foreach (SchedulingStrategy strategy in Enum.GetValues<SchedulingStrategy>())
         {
-            new FifoQueueScheduler(),
-            new HeapScheduler(SchedulingStrategy.HighestPriorityFirst),
-            new LinearScanScheduler(SchedulingStrategy.ShortestJobFirst),
-            new OneTimeSortScheduler(SchedulingStrategy.EarliestDeadlineFirst),
-            new MooreHodgsonScheduler()
-        };
-
-        foreach (IScheduler scheduler in schedulers)
-        {
-            ScheduleResult result = scheduler.Schedule(empty);
-            Assert.Empty(result.ScheduledOrders);
-            Assert.Equal(0, result.TotalOrders);
-            Assert.Equal(0.0, result.AverageWaitingTime);
-            Assert.Equal(0, result.MaxLateness);
-            Assert.Equal(0, result.LateCount);
-            Assert.Equal(0, result.TotalLateness);
+            IScheduler[] schedulers = { new HeapScheduler(strategy), new LinearScanScheduler(strategy) };
+            foreach (IScheduler scheduler in schedulers)
+            {
+                ScheduleResult result = scheduler.Schedule(empty);
+                Assert.Empty(result.ScheduledOrders);
+                Assert.Equal(0, result.TotalOrders);
+                Assert.Equal(0.0, result.AverageWaitingTime);
+                Assert.Equal(0, result.MaxLateness);
+                Assert.Equal(0, result.LateCount);
+                Assert.Equal(0, result.TotalLateness);
+            }
         }
     }
 

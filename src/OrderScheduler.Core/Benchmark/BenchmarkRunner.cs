@@ -39,12 +39,18 @@ public static class BenchmarkRunner
     private static void WarmUpJit(int seed)
     {
         List<Order> dyn = OrderDataGenerator.Generate(300, DatasetScenario.Random, seed, staticBatch: false);
-        List<Order> stat = OrderDataGenerator.Generate(300, DatasetScenario.Random, seed, staticBatch: true);
-        IScheduler[] scheds = { new HeapScheduler(SchedulingStrategy.HighestPriorityFirst), new LinearScanScheduler(SchedulingStrategy.HighestPriorityFirst), new FifoQueueScheduler(), new OneTimeSortScheduler(SchedulingStrategy.HighestPriorityFirst), new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst) };
-        var moore = new MooreHodgsonScheduler();
+        IScheduler[] schedulers =
+        {
+            new HeapScheduler(SchedulingStrategy.HighestPriorityFirst),
+            new LinearScanScheduler(SchedulingStrategy.HighestPriorityFirst),
+            new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst),
+            new HeapScheduler(SchedulingStrategy.Fifo)
+        };
         for (int round = 0; round < 3; round++)
         {
-            for (int i = 0; i < 40; i++) { foreach (IScheduler sc in scheds) sc.Schedule(dyn); moore.Schedule(stat); }
+            for (int i = 0; i < 40; i++)
+                foreach (IScheduler scheduler in schedulers)
+                    scheduler.Schedule(dyn);
             Thread.Sleep(120);
         }
     }
@@ -57,7 +63,6 @@ public static class BenchmarkRunner
         foreach (int n in sizes)
         {
             List<Order> dyn = OrderDataGenerator.Generate(n, DatasetScenario.Random, seed, staticBatch: false);
-            List<Order> stat = OrderDataGenerator.Generate(n, DatasetScenario.Random, seed, staticBatch: true);
             var (hAvg, hMed, hRes) = Measure(new HeapScheduler(SchedulingStrategy.HighestPriorityFirst), dyn, 2, repeats);
             AppendScaling(sb, n, "Dynamic_Random", hRes, repeats, hAvg, hMed, prevMed, "true");
 
@@ -71,12 +76,6 @@ public static class BenchmarkRunner
                 AppendScaling(sb, n, "Dynamic_Random", lRes, lRuns, lAvg, lMed, prevMed, "true");
                 if (lAvg > 5000.0) linearExceeded = true;
             }
-            var (fAvg, fMed, fRes) = Measure(new FifoQueueScheduler(), dyn, 2, repeats);
-            AppendScaling(sb, n, "Dynamic_Random", fRes, repeats, fAvg, fMed, prevMed, "N/A");
-            var (sAvg, sMed, sRes) = Measure(new OneTimeSortScheduler(SchedulingStrategy.HighestPriorityFirst), dyn, 2, repeats);
-            AppendScaling(sb, n, "Dynamic_Random", sRes, repeats, sAvg, sMed, prevMed, SchedulesMatch(hRes, sRes) ? "true" : "false");
-            var (mAvg, mMed, mRes) = Measure(new MooreHodgsonScheduler(), stat, 2, repeats);
-            AppendScaling(sb, n, "Static_Random", mRes, repeats, mAvg, mMed, prevMed, "N/A");
         }
         return sb.ToString();
     }
@@ -93,12 +92,9 @@ public static class BenchmarkRunner
             var (lAvg, lMed, lPrio) = Measure(new LinearScanScheduler(SchedulingStrategy.HighestPriorityFirst), orders, lWarm, lRuns);
             if (!SchedulesMatch(hPrio, lPrio)) throw new InvalidOperationException($"Heap và LinearScan lệch ở kịch bản {sc}.");
             AppendScenario(sb, sc, n, lPrio, lRuns, lAvg, lMed, true);
-            var (sAvg, sMed, sPrio) = Measure(new OneTimeSortScheduler(SchedulingStrategy.HighestPriorityFirst), orders, 2, repeats);
-            AppendScenario(sb, sc, n, sPrio, repeats, sAvg, sMed, SchedulesMatch(hPrio, sPrio));
             var (eAvg, eMed, eRes) = Measure(new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst), orders, 2, repeats);
             AppendScenario(sb, sc, n, eRes, repeats, eAvg, eMed, true);
-            var (fAvg, fMed, fRes) = Measure(new FifoQueueScheduler(), orders, 2, repeats);
-            if (!SchedulesMatch(new HeapScheduler(SchedulingStrategy.Fifo).Schedule(orders), fRes)) throw new InvalidOperationException($"FifoQueue lệch Heap ở {sc}.");
+            var (fAvg, fMed, fRes) = Measure(new HeapScheduler(SchedulingStrategy.Fifo), orders, 2, repeats);
             AppendScenario(sb, sc, n, fRes, repeats, fAvg, fMed, true);
         }
         return sb.ToString();
@@ -110,14 +106,12 @@ public static class BenchmarkRunner
         var batches = new (string Name, List<Order> Orders)[] {
             ("01_standard_4_orders", CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "01_standard_4_orders.csv"))),
             ("02_warehouse_6_orders", CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "02_warehouse_6_orders.csv"))),
-            ("09_edf_vs_moore_hodgson", CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "09_edf_vs_moore_hodgson.csv"))),
             ($"static_random_{staticQualitySize}", OrderDataGenerator.Generate(staticQualitySize, DatasetScenario.Random, seed, staticBatch: true))
         };
-        IScheduler[] schedulers = { new FifoQueueScheduler(), new HeapScheduler(SchedulingStrategy.HighestPriorityFirst), new HeapScheduler(SchedulingStrategy.ShortestJobFirst), new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst), new MooreHodgsonScheduler() };
         foreach (var (name, orders) in batches)
-            foreach (IScheduler s in schedulers)
+            foreach (SchedulingStrategy strategy in Enum.GetValues<SchedulingStrategy>())
             {
-                ScheduleResult r = s.Schedule(orders);
+                ScheduleResult r = new HeapScheduler(strategy).Schedule(orders);
                 double onTime = r.TotalOrders == 0 ? 100.0 : (r.TotalOrders - r.LateCount) * 100.0 / r.TotalOrders;
                 int makespan = r.ScheduledOrders.Count == 0 ? 0 : r.ScheduledOrders[^1].FinishTime;
                 sb.Append(string.Format(Inv, "{0},{1},{2},{3},{4:F2},{5},{6},{7},{8:F2},{9}\n", name, r.TotalOrders, r.StrategyName, r.AlgorithmName, r.AverageWaitingTime, r.MaxLateness, r.TotalLateness, r.LateCount, onTime, makespan));

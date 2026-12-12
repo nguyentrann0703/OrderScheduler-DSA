@@ -5,10 +5,9 @@ namespace OrderScheduler.Core.Schedulers;
 public sealed record BruteForceOptimalResult(
     int PermutationsChecked,
     double OptimalAverageWaitingTime,
-    int OptimalMaxLateness,
-    int OptimalLateCount);
+    int OptimalMaxLateness);
 
-// Vét cạn n! hoán vị (n <= 8, ArrivalTime == 0) để đối chứng nghiệm tối ưu của SJF, EDF, Moore-Hodgson
+// Vét cạn n! hoán vị (n <= 8, ArrivalTime == 0) để đối chứng nghiệm tối ưu của SJF và EDF
 public static class BruteForceVerifier
 {
     public const int MaxSupportedOrders = 8;
@@ -26,7 +25,7 @@ public static class BruteForceVerifier
         }
 
         int n = orders.Count;
-        if (n == 0) return new BruteForceOptimalResult(0, 0.0, 0, 0);
+        if (n == 0) return new BruteForceOptimalResult(0, 0.0, 0);
 
         var work = new Order[n];
         for (int i = 0; i < n; i++) work[i] = orders[i];
@@ -34,12 +33,11 @@ public static class BruteForceVerifier
         int checkedCount = 0;
         long bestTotalWait = long.MaxValue;
         int bestMaxLate = int.MaxValue;
-        int bestLateCount = int.MaxValue;
 
         void Evaluate()
         {
             checkedCount++;
-            int time = 0, maxLate = 0, lateCount = 0;
+            int time = 0, maxLate = 0;
             long totalWait = 0;
 
             for (int i = 0; i < n; i++)
@@ -49,13 +47,11 @@ public static class BruteForceVerifier
                 int finish = time + o.ProcessingTime;
                 int late = Math.Max(0, finish - o.Deadline);
                 if (late > maxLate) maxLate = late;
-                if (finish > o.Deadline) lateCount++;
                 time = finish;
             }
 
             if (totalWait < bestTotalWait) bestTotalWait = totalWait;
             if (maxLate < bestMaxLate) bestMaxLate = maxLate;
-            if (lateCount < bestLateCount) bestLateCount = lateCount;
         }
 
         void Permute(int start)
@@ -70,6 +66,6 @@ public static class BruteForceVerifier
         }
 
         Permute(0);
-        return new BruteForceOptimalResult(checkedCount, (double)bestTotalWait / n, bestMaxLate, bestLateCount);
+        return new BruteForceOptimalResult(checkedCount, (double)bestTotalWait / n, bestMaxLate);
     }
 }

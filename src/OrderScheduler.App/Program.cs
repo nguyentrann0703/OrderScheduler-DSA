@@ -22,12 +22,11 @@ internal static class Program
 
             switch (args[0].Trim().ToLowerInvariant())
             {
-                case "--help" or "-h": PrintUsage(); return 0;
-                case "--demo-standard": RunStandardDemo(); return 0;
-                case "--demo-edge": RunEdgeDemo(); return 0;
-                case "--compare" when args.Length >= 2: RunCompare(args[1], showBruteForce: false, checkOneTimeSort: true); return 0;
-                case "--moore" when args.Length >= 2: return RunMooreComparison(args[1]);
-                case "--benchmark": RunBenchmark(args.Length >= 2 ? args[1] : "docs/ket-qua-do"); return 0;
+                case "--help" or "-h" when args.Length == 1: PrintUsage(); return 0;
+                case "--demo-standard" when args.Length == 1: RunStandardDemo(); return 0;
+                case "--demo-edge" when args.Length == 1: RunEdgeDemo(); return 0;
+                case "--compare" when args.Length == 2: RunCompare(args[1], showBruteForce: false); return 0;
+                case "--benchmark" when args.Length <= 2: RunBenchmark(args.Length >= 2 ? args[1] : "docs/ket-qua-do"); return 0;
                 default:
                     Console.Error.WriteLine($"Lệnh không hợp lệ hoặc thiếu tham số: {string.Join(' ', args)}");
                     PrintUsage(); return 1;
@@ -38,10 +37,9 @@ internal static class Program
 
     private static void PrintUsage() => Console.WriteLine(
         "OrderScheduler-DSA — Lập lịch đóng gói đơn hàng kho TMĐT\n" +
-        "  --demo-standard   Demo chuẩn 6 đơn (FIFO, Priority, SJF, EDF, Moore-Hodgson)\n" +
+        "  --demo-standard   Demo chuẩn 6 đơn (FIFO, Priority, SJF, EDF)\n" +
         "  --demo-edge       Demo ca biên (nhảy đồng hồ, đến động & luật phá hòa)\n" +
         "  --compare <csv>   So sánh 4 chiến lược + đối chiếu Heap vs LinearScan\n" +
-        "  --moore <csv>     Đối chiếu EDF vs Moore-Hodgson trên lô đầu ca\n" +
         "  --benchmark [dir] Chạy đo hiệu năng Release và xuất 3 file CSV (mặc định docs/ket-qua-do)\n" +
         "  --help            Hiển thị hướng dẫn (không truyền cờ để mở menu)");
 
@@ -53,12 +51,10 @@ internal static class Program
             Console.WriteLine("  1. Demo chuẩn bảo vệ (data/02_warehouse_6_orders.csv)\n" +
                               "  2. Kiểm chứng 4 đơn tính tay (data/01_standard_4_orders.csv)\n" +
                               "  3. Demo ca biên, nhảy đồng hồ & phá hòa (data/07 & data/10)\n" +
-                              "  4. Đối chiếu EDF vs Moore-Hodgson + Vét cạn (data/09)\n" +
-                              "  5. So sánh 4 chiến lược trên file CSV bất kỳ\n" +
-                              "  6. Đối chiếu EDF vs Moore-Hodgson trên file CSV bất kỳ\n" +
-                              "  7. Liệt kê các file CSV mẫu trong data/\n" +
-                              "  8. Chạy đo hiệu năng (Benchmark -> 3 file CSV)\n  0. Thoát");
-            Console.Write("Chọn (0-8): ");
+                              "  4. So sánh 4 chiến lược trên file CSV bất kỳ\n" +
+                              "  5. Liệt kê các file CSV mẫu trong data/\n" +
+                              "  6. Chạy đo hiệu năng (Benchmark -> 3 file CSV)\n  0. Thoát");
+            Console.Write("Chọn (0-6): ");
             string? choice = Console.ReadLine();
             if (choice is null) break;
 
@@ -67,15 +63,13 @@ internal static class Program
                 switch (choice.Trim())
                 {
                     case "1": RunStandardDemo(); break;
-                    case "2": RunCompare("data/01_standard_4_orders.csv", showBruteForce: true, checkOneTimeSort: true); break;
+                    case "2": RunCompare("data/01_standard_4_orders.csv", showBruteForce: true); break;
                     case "3": RunEdgeDemo(); break;
-                    case "4": RunMooreComparison("data/09_edf_vs_moore_hodgson.csv"); break;
-                    case "5": Console.Write("Đường dẫn CSV: "); RunPrompt(p => RunCompare(p, false, true)); break;
-                    case "6": Console.Write("Đường dẫn CSV đầu ca: "); RunPrompt(p => RunMooreComparison(p)); break;
-                    case "7": ListDataFiles(); break;
-                    case "8": Console.Write("Thư mục xuất CSV (Enter = docs/ket-qua-do): "); string? d = Console.ReadLine(); RunBenchmark(string.IsNullOrWhiteSpace(d) ? "docs/ket-qua-do" : d.Trim()); break;
+                    case "4": Console.Write("Đường dẫn CSV: "); RunPrompt(p => RunCompare(p, false)); break;
+                    case "5": ListDataFiles(); break;
+                    case "6": Console.Write("Thư mục xuất CSV (Enter = docs/ket-qua-do): "); string? d = Console.ReadLine(); RunBenchmark(string.IsNullOrWhiteSpace(d) ? "docs/ket-qua-do" : d.Trim()); break;
                     case "0": return;
-                    default: Console.WriteLine("Vui lòng nhập số từ 0 đến 8."); break;
+                    default: Console.WriteLine("Vui lòng nhập số từ 0 đến 6."); break;
                 }
             }
             catch (Exception ex) { Console.WriteLine($"[LỖI] {ex.Message}"); }
@@ -84,9 +78,8 @@ internal static class Program
 
     private static void RunStandardDemo()
     {
-        RunCompare("data/02_warehouse_6_orders.csv", showBruteForce: true, checkOneTimeSort: false,
+        RunCompare("data/02_warehouse_6_orders.csv", showBruteForce: true,
             customTitle: "DEMO CHUẨN BẢO VỆ: BỘ 6 ĐƠN KHO TMĐT (ArrivalTime = 0)");
-        Console.WriteLine("\n[Kiểm chứng] HeapScheduler và LinearScanScheduler trùng khớp 100% ở cả 4 chiến lược; FifoQueueScheduler trùng khớp FIFO.");
     }
 
     private static void RunEdgeDemo()
@@ -99,14 +92,10 @@ internal static class Program
         foreach (SchedulingStrategy s in new[] { SchedulingStrategy.HighestPriorityFirst, SchedulingStrategy.ShortestJobFirst })
         {
             ScheduleResult heap = RunAndVerifyHeap(gapOrders, s);
-            ScheduleResult sort = new OneTimeSortScheduler(s).Schedule(gapOrders);
             edgeSummary.Add(heap);
-            edgeSummary.Add(sort);
             ConsoleTablePrinter.PrintScheduleResult(heap);
-            ConsoleTablePrinter.PrintScheduleResult(sort);
-            Console.WriteLine($"-> {heap.StrategyName}: Heap == LinearScan | Heap vs OneTimeSort = {(SchedulesMatch(heap, sort) ? "Khớp" : "KHÁC (do đơn đến động)")}");
         }
-        ConsoleTablePrinter.PrintComparisonSummary("SO SÁNH HEAP VS ONE-TIME SORT KHI CÓ ĐƠN ĐẾN DẦN", edgeSummary);
+        ConsoleTablePrinter.PrintComparisonSummary("TỔNG HỢP PRIORITY VÀ SJF TRÊN BỘ 07", edgeSummary);
 
         List<Order> tieOrders = CsvOrderLoader.LoadFromFile(ResolveDataPath("data/10_tie_breaker_check.csv"));
         ConsoleTablePrinter.PrintOrdersTable("Bộ 10: Luật phá hòa (ArrivalTime -> OrderId)", tieOrders);
@@ -114,7 +103,7 @@ internal static class Program
         ConsoleTablePrinter.PrintComparisonSummary("TỔNG HỢP LUẬT PHÁ HÒA TRÊN BỘ 10", tieSummary);
     }
 
-    private static void RunCompare(string inputPath, bool showBruteForce, bool checkOneTimeSort, string? customTitle = null)
+    private static void RunCompare(string inputPath, bool showBruteForce, string? customTitle = null)
     {
         string path = ResolveDataPath(inputPath);
         List<Order> orders = CsvOrderLoader.LoadFromFile(path);
@@ -122,54 +111,17 @@ internal static class Program
         ConsoleTablePrinter.PrintOrdersTable("Dữ liệu đầu vào", orders);
 
         var summary = new List<ScheduleResult>();
-        ScheduleResult queue = new FifoQueueScheduler().Schedule(orders);
 
         foreach (SchedulingStrategy s in AllStrategies)
         {
             ScheduleResult heap = RunAndVerifyHeap(orders, s);
-            ScheduleResult shown = s == SchedulingStrategy.Fifo ? queue : heap;
-            if (s == SchedulingStrategy.Fifo) VerifyEquivalent(queue, heap);
-            summary.Add(shown);
-            ConsoleTablePrinter.PrintScheduleResult(shown);
-
-            if (checkOneTimeSort)
-            {
-                ScheduleResult sort = new OneTimeSortScheduler(s).Schedule(orders);
-                bool sameSort = SchedulesMatch(heap, sort);
-                Console.WriteLine($"[{heap.StrategyName}] Heap == LinearScan | Heap vs OneTimeSort = {(sameSort ? "KHỚP" : "KHÁC (ArrivalTime > 0)")}");
-                if (!sameSort) summary.Add(sort);
-            }
-        }
-
-        if (orders.All(o => o.ArrivalTime == 0))
-        {
-            var moore = new MooreHodgsonScheduler().Schedule(orders);
-            summary.Add(moore);
-            ConsoleTablePrinter.PrintScheduleResult(moore);
+            summary.Add(heap);
+            ConsoleTablePrinter.PrintScheduleResult(heap);
+            Console.WriteLine($"[{heap.StrategyName}] Heap == LinearScan");
         }
 
         ConsoleTablePrinter.PrintComparisonSummary("BẢNG SO SÁNH TỔNG HỢP", summary);
         if (showBruteForce) PrintBruteForce(orders);
-    }
-
-    private static int RunMooreComparison(string inputPath)
-    {
-        string path = ResolveDataPath(inputPath);
-        List<Order> orders = CsvOrderLoader.LoadFromFile(path);
-        PrintBanner($"ĐỐI CHIẾU EDF VS MOORE-HODGSON: {path}");
-        ConsoleTablePrinter.PrintOrdersTable("Dữ liệu lô đơn đầu ca", orders);
-
-        ScheduleResult edf = new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(orders);
-        ScheduleResult moore;
-        try { moore = new MooreHodgsonScheduler().Schedule(orders); }
-        catch (ArgumentException ex) { Console.Error.WriteLine($"[KHÔNG ÁP DỤNG ĐƯỢC] {ex.Message}"); return 1; }
-
-        ConsoleTablePrinter.PrintScheduleResult(edf);
-        ConsoleTablePrinter.PrintScheduleResult(moore);
-        ConsoleTablePrinter.PrintComparisonSummary("SO SÁNH TRỰC TIẾP: EDF VS MOORE-HODGSON", new[] { edf, moore });
-        Console.WriteLine($"\nNhận xét: EDF có {edf.LateCount} đơn trễ (Max Trễ = {edf.MaxLateness}), Moore-Hodgson có {moore.LateCount} đơn trễ (Max Trễ = {moore.MaxLateness}).");
-        PrintBruteForce(orders);
-        return 0;
     }
 
     private static void RunBenchmark(string outputDir)
@@ -207,11 +159,11 @@ internal static class Program
 
     private static void PrintBruteForce(IReadOnlyList<Order> orders)
     {
-        if (orders.Count == 0 || orders.Count > BruteForceVerifier.MaxSupportedOrders) return;
+        if (orders.Count == 0 || orders.Count > BruteForceVerifier.MaxSupportedOrders || orders.Any(o => o.ArrivalTime != 0)) return;
         BruteForceOptimalResult opt = BruteForceVerifier.FindOptimal(orders);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-            "Kiểm chứng vét cạn ({0} hoán vị): Chờ TB tối ưu (SJF) = {1:F2}, Max Trễ tối ưu (EDF) = {2}, Đơn trễ tối thiểu (Moore-Hodgson) = {3}.",
-            opt.PermutationsChecked, opt.OptimalAverageWaitingTime, opt.OptimalMaxLateness, opt.OptimalLateCount));
+            "Kiểm chứng vét cạn ({0} hoán vị): Chờ TB tối ưu (SJF) = {1:F2}, Max Trễ tối ưu (EDF) = {2}.",
+            opt.PermutationsChecked, opt.OptimalAverageWaitingTime, opt.OptimalMaxLateness));
     }
 
     private static void VerifyEquivalent(ScheduleResult a, ScheduleResult b)

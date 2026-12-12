@@ -20,7 +20,6 @@ public sealed class DatasetFilesTests
         "06_same_arrival_burst.csv",
         "07_idle_gap_clock_jump.csv",
         "08_all_late_overload.csv",
-        "09_edf_vs_moore_hodgson.csv",
         "10_tie_breaker_check.csv",
         "11_flash_sale_20_orders.csv",
         "12_large_1000_orders.csv"
@@ -43,11 +42,11 @@ public sealed class DatasetFilesTests
     }
 
     [Fact]
-    public void All12RequiredDatasetFilesExistAndPassConsistencyChecks()
+    public void All11RequiredDatasetFilesExistAndPassConsistencyChecks()
     {
         string dataDir = GetDataDirectory();
         string[] allCsvFiles = Directory.GetFiles(dataDir, "*.csv");
-        Assert.True(allCsvFiles.Length >= 12);
+        Assert.Equal(RequiredDatasets.Length, allCsvFiles.Length);
 
         foreach (string requiredName in RequiredDatasets)
         {
@@ -55,14 +54,10 @@ public sealed class DatasetFilesTests
             Assert.True(File.Exists(fullPath), $"Thiếu file dataset bắt buộc: {requiredName}");
         }
 
-        var fifoQueue = new FifoQueueScheduler();
-        var moore = new MooreHodgsonScheduler();
-
         foreach (string csvPath in allCsvFiles)
         {
             List<Order> orders = CsvOrderLoader.LoadFromFile(csvPath);
 
-            ScheduleResult queueFifo = fifoQueue.Schedule(orders);
             foreach (SchedulingStrategy strategy in new[]
             {
                 SchedulingStrategy.Fifo,
@@ -74,28 +69,6 @@ public sealed class DatasetFilesTests
                 ScheduleResult heap = new HeapScheduler(strategy).Schedule(orders);
                 ScheduleResult linear = new LinearScanScheduler(strategy).Schedule(orders);
                 SchedulerCorrectnessTests.AssertSchedulesEqual(heap, linear);
-
-                if (strategy == SchedulingStrategy.Fifo)
-                {
-                    SchedulerCorrectnessTests.AssertSchedulesEqual(heap, queueFifo);
-                }
-            }
-
-            bool isStaticBatch = true;
-            foreach (Order order in orders)
-            {
-                if (order.ArrivalTime > 0)
-                {
-                    isStaticBatch = false;
-                    break;
-                }
-            }
-
-            if (isStaticBatch)
-            {
-                ScheduleResult edf = new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(orders);
-                ScheduleResult mooreResult = moore.Schedule(orders);
-                Assert.True(mooreResult.LateCount <= edf.LateCount);
             }
         }
     }
@@ -108,15 +81,14 @@ public sealed class DatasetFilesTests
         // 01: 4 đơn tính tay
         List<Order> ds01 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "01_standard_4_orders.csv"));
         Assert.Equal(4, ds01.Count);
-        Assert.Equal(7.5, new FifoQueueScheduler().Schedule(ds01).AverageWaitingTime, 6);
+        Assert.Equal(7.5, new HeapScheduler(SchedulingStrategy.Fifo).Schedule(ds01).AverageWaitingTime, 6);
         Assert.Equal(4.5, new HeapScheduler(SchedulingStrategy.ShortestJobFirst).Schedule(ds01).AverageWaitingTime, 6);
         Assert.Equal(5.25, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(ds01).AverageWaitingTime, 6);
 
         // 02: 6 đơn mẫu kho TMĐT
         List<Order> ds02 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "02_warehouse_6_orders.csv"));
         Assert.Equal(6, ds02.Count);
-        Assert.Equal(5, new FifoQueueScheduler().Schedule(ds02).LateCount);
-        Assert.Equal(2, new MooreHodgsonScheduler().Schedule(ds02).LateCount);
+        Assert.Equal(5, new HeapScheduler(SchedulingStrategy.Fifo).Schedule(ds02).LateCount);
 
         // 03 & 04: rỗng & 1 đơn
         Assert.Empty(CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "03_empty.csv")));
@@ -137,13 +109,7 @@ public sealed class DatasetFilesTests
 
         // 08: tất cả đều trễ
         List<Order> ds08 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "08_all_late_overload.csv"));
-        Assert.Equal(ds08.Count, new MooreHodgsonScheduler().Schedule(ds08).LateCount);
-
-        // 09: phản ví dụ Moore-Hodgson thắng EDF
-        List<Order> ds09 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "09_edf_vs_moore_hodgson.csv"));
-        ScheduleResult ds09Edf = new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(ds09);
-        ScheduleResult ds09Moore = new MooreHodgsonScheduler().Schedule(ds09);
-        Assert.True(ds09Moore.LateCount < ds09Edf.LateCount);
+        Assert.Equal(ds08.Count, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(ds08).LateCount);
 
         // 11 & 12: Flash Sale 20 đơn và bộ lớn 1.000 đơn
         List<Order> ds11 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "11_flash_sale_20_orders.csv"));
