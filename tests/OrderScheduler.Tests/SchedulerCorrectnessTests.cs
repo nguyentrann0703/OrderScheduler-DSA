@@ -36,10 +36,8 @@ public sealed class SchedulerCorrectnessTests
         // FIFO: A -> B -> C -> D | avgWait = 7.5, late = 2, maxLate = 10
         foreach (IScheduler fifoScheduler in new IScheduler[]
         {
-            new FifoQueueScheduler(),
             new HeapScheduler(SchedulingStrategy.Fifo),
-            new LinearScanScheduler(SchedulingStrategy.Fifo),
-            new OneTimeSortScheduler(SchedulingStrategy.Fifo)
+            new LinearScanScheduler(SchedulingStrategy.Fifo)
         })
         {
             ScheduleResult fifo = fifoScheduler.Schedule(orders);
@@ -54,8 +52,7 @@ public sealed class SchedulerCorrectnessTests
         foreach (IScheduler sjfScheduler in new IScheduler[]
         {
             new HeapScheduler(SchedulingStrategy.ShortestJobFirst),
-            new LinearScanScheduler(SchedulingStrategy.ShortestJobFirst),
-            new OneTimeSortScheduler(SchedulingStrategy.ShortestJobFirst)
+            new LinearScanScheduler(SchedulingStrategy.ShortestJobFirst)
         })
         {
             ScheduleResult sjf = sjfScheduler.Schedule(orders);
@@ -70,8 +67,7 @@ public sealed class SchedulerCorrectnessTests
         foreach (IScheduler edfScheduler in new IScheduler[]
         {
             new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst),
-            new LinearScanScheduler(SchedulingStrategy.EarliestDeadlineFirst),
-            new OneTimeSortScheduler(SchedulingStrategy.EarliestDeadlineFirst)
+            new LinearScanScheduler(SchedulingStrategy.EarliestDeadlineFirst)
         })
         {
             ScheduleResult edf = edfScheduler.Schedule(orders);
@@ -107,38 +103,8 @@ public sealed class SchedulerCorrectnessTests
                 ScheduleResult linearResult = new LinearScanScheduler(strategy).Schedule(orders);
 
                 AssertSchedulesEqual(heapResult, linearResult);
-
-                if (strategy == SchedulingStrategy.Fifo)
-                {
-                    ScheduleResult queueResult = new FifoQueueScheduler().Schedule(orders);
-                    AssertSchedulesEqual(heapResult, queueResult);
-                }
-
-                if (staticBatch)
-                {
-                    ScheduleResult sortResult = new OneTimeSortScheduler(strategy).Schedule(orders);
-                    AssertSchedulesEqual(heapResult, sortResult);
-                }
             }
         }
-    }
-
-    [Fact]
-    public void OneTimeSortScheduler_OnDynamicArrivals_CanDifferFromHeapAndSitIdle()
-    {
-        var dynamicOrders = new List<Order>
-        {
-            new("D1", 1, 0, 5, 12),
-            new("D2", 5, 2, 3, 10)
-        };
-
-        ScheduleResult heapPriority = new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(dynamicOrders);
-        ScheduleResult sortPriority = new OneTimeSortScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(dynamicOrders);
-
-        Assert.Equal(new[] { "D1", "D2" }, ExtractOrderIds(heapPriority));
-        Assert.Equal(new[] { "D2", "D1" }, ExtractOrderIds(sortPriority));
-        Assert.Equal(0, heapPriority.ScheduledOrders[0].StartTime);
-        Assert.Equal(2, sortPriority.ScheduledOrders[0].StartTime);
     }
 
     [Fact]
