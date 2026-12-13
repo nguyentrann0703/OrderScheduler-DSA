@@ -6,6 +6,8 @@ public static class ScheduleComparison
 {
     public static bool AreEquivalent(ScheduleResult a, ScheduleResult b)
     {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
         if (a.TotalOrders != b.TotalOrders || a.AverageWaitingTime != b.AverageWaitingTime ||
             a.TotalLateness != b.TotalLateness || a.MaxLateness != b.MaxLateness || a.LateCount != b.LateCount ||
             a.ScheduledOrders.Count != b.ScheduledOrders.Count) return false;

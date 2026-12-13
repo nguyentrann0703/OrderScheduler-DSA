@@ -60,6 +60,34 @@ public sealed class CliSmokeTests
         finally { Directory.Delete(dir, true); }
     }
 
+    [Fact]
+    public void MenuCsv_HandlesPairedOuterQuotesAroundUnicodePathButRejectsUnpairedQuotes()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ordersched menu {Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        string csv = Path.Combine(dir, "dữ liệu đóng gói.csv");
+        try
+        {
+            File.Copy(Path.Combine(DatasetFilesTests.GetDataDirectory(), "02_dynamic_5_orders.csv"), csv);
+            foreach (string pasted in new[] { csv, $"  {csv}  ", $"  \"{csv}\"  " })
+            {
+                var result = Run($"4\n{pasted}\n2\n3\n0\n");
+                Assert.Equal(0, result.Code);
+                Assert.DoesNotContain("[LỖI]", result.Output);
+                Assert.Contains("Tổng: 5 đơn", result.Output);
+                Assert.Contains("khớp mọi dòng và chỉ số", result.Output);
+                Assert.Equal(1, result.Output.Split("Tổng kết:").Length - 1);
+            }
+            foreach (string pasted in new[] { $"\"{csv}", $"{csv}\"" })
+            {
+                var invalid = Run($"4\n{pasted}\n2\n3\n0\n");
+                Assert.Contains("[LỖI]", invalid.Output);
+                Assert.DoesNotContain("Tổng kết:", invalid.Output);
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("3\n")]

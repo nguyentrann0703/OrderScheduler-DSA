@@ -76,7 +76,9 @@ internal static class Program
                         Console.Write("Cách giải (1: Heap, 2: Quét tuyến tính, 3: Đối chiếu cả hai): ");
                         string? method = Console.ReadLine();
                         if (method is null) return;
-                        RunCsv(path.Trim(), ParseStrategy(strategy), ParseMethod(method));
+                        path = path.Trim();
+                        if (path.Length >= 2 && path[0] == '"' && path[^1] == '"') path = path[1..^1];
+                        RunCsv(path, ParseStrategy(strategy), ParseMethod(method));
                         break;
                     case "5":
                         Console.Write("Thư mục xuất (Enter = docs/ket-qua-do): ");

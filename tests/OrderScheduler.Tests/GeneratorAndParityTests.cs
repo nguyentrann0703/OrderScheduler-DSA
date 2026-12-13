@@ -65,6 +65,18 @@ public sealed class GeneratorAndParityTests
             }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ScheduleComparison_NullArgumentIdentifiesOffendingParameter(bool nullFirst)
+    {
+        var empty = new ScheduleResult("Priority", "Heap", Array.Empty<ScheduledOrder>());
+        var exception = Assert.Throws<ArgumentNullException>(() => nullFirst
+            ? ScheduleComparison.AreEquivalent(null!, empty)
+            : ScheduleComparison.AreEquivalent(empty, null!));
+        Assert.Equal(nullFirst ? "a" : "b", exception.ParamName);
+    }
+
     [Fact]
     public void ScheduleComparison_RejectsDifferentMetricsAndRows()
     {

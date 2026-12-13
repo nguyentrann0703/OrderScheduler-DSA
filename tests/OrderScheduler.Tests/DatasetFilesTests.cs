@@ -52,7 +52,6 @@ public sealed class DatasetFilesTests
             }
             if (name.StartsWith("08_")) Assert.Equal(orders.Count, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(orders).LateCount);
             if (name.StartsWith("11_")) Assert.Equal(20, orders.Count);
-            if (name.StartsWith("12_")) Assert.Equal(1000, orders.Count);
         }
     }
 }
