@@ -29,7 +29,7 @@ public sealed class SchedulerCorrectnessTests
     }
 
     [Fact]
-    public void Standard4Orders_MatchesHandCalculatedMetricsForFifoSjfAndEdf()
+    public void LegacyStandard4Orders_MatchesHandCalculatedMetricsForFifoSjfAndEdf()
     {
         List<Order> orders = CreateStandard4Orders();
 
@@ -85,17 +85,8 @@ public sealed class SchedulerCorrectnessTests
         for (int i = 0; i < 100; i++)
         {
             bool staticBatch = i < 50;
-            DatasetScenario scenario = (i % 5) switch
-            {
-                0 => DatasetScenario.Random,
-                1 => DatasetScenario.SamePriority,
-                2 => DatasetScenario.PreSorted,
-                3 => DatasetScenario.ReverseSorted,
-                _ => DatasetScenario.FlashSalePeak
-            };
-
             int count = 5 + (i % 25);
-            List<Order> orders = OrderDataGenerator.Generate(count, scenario, seed: 1000 + i, staticBatch);
+            List<Order> orders = OrderDataGenerator.Generate(count, seed: 1000 + i, staticBatch);
 
             foreach (SchedulingStrategy strategy in AllStrategies)
             {
@@ -140,7 +131,7 @@ public sealed class SchedulerCorrectnessTests
     [Fact]
     public void BruteForceVerifier_ValidatesMaxOrderCountAndStaticBatchPrecondition()
     {
-        var nineOrders = OrderDataGenerator.Generate(9, DatasetScenario.Random, seed: 77, staticBatch: true);
+        var nineOrders = OrderDataGenerator.Generate(9, seed: 77, staticBatch: true);
         Assert.Throws<ArgumentOutOfRangeException>(() => BruteForceVerifier.FindOptimal(nineOrders));
 
         var dynamicOrders = new List<Order> { new("D1", 3, 1, 4, 10) };
@@ -154,6 +145,7 @@ public sealed class SchedulerCorrectnessTests
         Assert.Equal(expected.TotalLateness, actual.TotalLateness);
         Assert.Equal(expected.MaxLateness, actual.MaxLateness);
         Assert.Equal(expected.LateCount, actual.LateCount);
+        Assert.Equal(expected.ScheduledOrders.Count, actual.ScheduledOrders.Count);
 
         for (int i = 0; i < expected.ScheduledOrders.Count; i++)
         {

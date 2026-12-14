@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Update="ApprovedExpected.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="LegacyDatasets.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
