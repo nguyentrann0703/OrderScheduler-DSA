@@ -1,14 +1,14 @@
 using OrderScheduler.Core.Models;
 
-namespace OrderScheduler.Core.Schedulers;
+namespace OrderScheduler.Tests;
 
-public sealed record BruteForceOptimalResult(
+internal sealed record BruteForceOptimalResult(
     int PermutationsChecked,
     double OptimalAverageWaitingTime,
     int OptimalMaxLateness);
 
 // Vét cạn n! hoán vị (n <= 8, ArrivalTime == 0) để đối chứng nghiệm tối ưu của SJF và EDF
-public static class BruteForceVerifier
+internal static class BruteForceVerifier
 {
     public const int MaxSupportedOrders = 8;
 
