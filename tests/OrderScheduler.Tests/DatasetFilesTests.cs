@@ -1,138 +1,57 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Text.Json;
 using OrderScheduler.Core.Comparers;
 using OrderScheduler.Core.IO;
-using OrderScheduler.Core.Models;
 using OrderScheduler.Core.Schedulers;
 
 namespace OrderScheduler.Tests;
 
 public sealed class DatasetFilesTests
 {
-    private static readonly string[] RequiredDatasets =
+    internal static string GetDataDirectory()
     {
-        "01_standard_4_orders.csv",
-        "02_warehouse_6_orders.csv",
-        "03_empty.csv",
-        "04_single_order.csv",
-        "05_same_priority.csv",
-        "06_same_arrival_burst.csv",
-        "07_idle_gap_clock_jump.csv",
-        "08_all_late_overload.csv",
-        "10_tie_breaker_check.csv",
-        "11_flash_sale_20_orders.csv",
-        "12_large_1000_orders.csv"
-    };
-
-    private static string GetDataDirectory()
-    {
-        var current = new DirectoryInfo(AppContext.BaseDirectory);
-        while (current is not null)
-        {
-            string candidate = Path.Combine(current.FullName, "data");
-            if (Directory.Exists(candidate))
-            {
-                return candidate;
-            }
-            current = current.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Không tìm thấy thư mục data/ từ thư mục chạy test.");
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            if (Directory.Exists(Path.Combine(dir.FullName, "data"))) return Path.Combine(dir.FullName, "data");
+        throw new DirectoryNotFoundException("Không tìm thấy data/.");
     }
 
     [Fact]
-    public void All11RequiredDatasetFilesExistAndPassConsistencyChecks()
+    public void ApprovedFiles_ExactlyTwoWithSevenColumnsAndExactOrderedInputs()
     {
-        string dataDir = GetDataDirectory();
-        string[] allCsvFiles = Directory.GetFiles(dataDir, "*.csv");
-        Assert.Equal(RequiredDatasets.Length, allCsvFiles.Length);
-
-        foreach (string requiredName in RequiredDatasets)
+        string dir = GetDataDirectory();
+        Assert.Equal(new[] { "01_standard_4_orders.csv", "02_dynamic_5_orders.csv" },
+            Directory.GetFiles(dir, "*.csv").Select(Path.GetFileName).OrderBy(x => x, StringComparer.Ordinal));
+        using var expected = ApprovedCasesTests.ReadExpected();
+        foreach (var ds in expected.RootElement.GetProperty("datasets").EnumerateObject())
         {
-            string fullPath = Path.Combine(dataDir, requiredName);
-            Assert.True(File.Exists(fullPath), $"Thiếu file dataset bắt buộc: {requiredName}");
-        }
-
-        foreach (string csvPath in allCsvFiles)
-        {
-            List<Order> orders = CsvOrderLoader.LoadFromFile(csvPath);
-
-            foreach (SchedulingStrategy strategy in new[]
-            {
-                SchedulingStrategy.Fifo,
-                SchedulingStrategy.HighestPriorityFirst,
-                SchedulingStrategy.ShortestJobFirst,
-                SchedulingStrategy.EarliestDeadlineFirst
-            })
-            {
-                ScheduleResult heap = new HeapScheduler(strategy).Schedule(orders);
-                ScheduleResult linear = new LinearScanScheduler(strategy).Schedule(orders);
-                SchedulerCorrectnessTests.AssertSchedulesEqual(heap, linear);
-            }
+            var path = Path.Combine(dir, Path.GetFileName(ds.Value.GetProperty("suggestedPath").GetString()!));
+            Assert.All(File.ReadAllLines(path), line => Assert.Equal(7, line.Split(',').Length));
+            Assert.Equal(ApprovedCasesTests.ReadOrders(ds.Value).Select(ApprovedCasesTests.OrderValues),
+                CsvOrderLoader.LoadFromFile(path).Select(ApprovedCasesTests.OrderValues));
         }
     }
 
     [Fact]
-    public void SpecificDatasets_VerifyExpectedDomainProperties()
+    public void LegacyFixedInputs_PreserveParityAndDomainPropertiesWithoutExtraCsvFiles()
     {
-        string dataDir = GetDataDirectory();
-
-        // 01: 4 đơn tính tay
-        List<Order> ds01 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "01_standard_4_orders.csv"));
-        Assert.Equal(4, ds01.Count);
-        Assert.Equal(7.5, new HeapScheduler(SchedulingStrategy.Fifo).Schedule(ds01).AverageWaitingTime, 6);
-        Assert.Equal(4.5, new HeapScheduler(SchedulingStrategy.ShortestJobFirst).Schedule(ds01).AverageWaitingTime, 6);
-        Assert.Equal(5.25, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(ds01).AverageWaitingTime, 6);
-
-        // 02: 6 đơn mẫu kho TMĐT
-        List<Order> ds02 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "02_warehouse_6_orders.csv"));
-        Assert.Equal(6, ds02.Count);
-        Assert.Equal(5, new HeapScheduler(SchedulingStrategy.Fifo).Schedule(ds02).LateCount);
-
-        // 03 & 04: rỗng & 1 đơn
-        Assert.Empty(CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "03_empty.csv")));
-        Assert.Single(CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "04_single_order.csv")));
-
-        // 05: cùng Priority -> Priority giống hệt FIFO
-        List<Order> ds05 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "05_same_priority.csv"));
-        ScheduleResult ds05Fifo = new HeapScheduler(SchedulingStrategy.Fifo).Schedule(ds05);
-        ScheduleResult ds05Prio = new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(ds05);
-        SchedulerCorrectnessTests.AssertSchedulesEqual(ds05Fifo, ds05Prio);
-
-        // 07: nhảy đồng hồ ít nhất 2 lần
-        List<Order> ds07 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "07_idle_gap_clock_jump.csv"));
-        ScheduleResult ds07Heap = new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(ds07);
-        (int ds07Jumps, int ds07Idle) = MeasureClockJumps(ds07Heap);
-        Assert.True(ds07Jumps >= 2);
-        Assert.True(ds07Idle > 0);
-
-        // 08: tất cả đều trễ
-        List<Order> ds08 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "08_all_late_overload.csv"));
-        Assert.Equal(ds08.Count, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(ds08).LateCount);
-
-        // 11 & 12: Flash Sale 20 đơn và bộ lớn 1.000 đơn
-        List<Order> ds11 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "11_flash_sale_20_orders.csv"));
-        Assert.Equal(20, ds11.Count);
-        (int ds11Jumps, _) = MeasureClockJumps(new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(ds11));
-        Assert.True(ds11Jumps >= 1);
-
-        List<Order> ds12 = CsvOrderLoader.LoadFromFile(Path.Combine(dataDir, "12_large_1000_orders.csv"));
-        Assert.Equal(1000, ds12.Count);
-    }
-
-    private static (int JumpCount, int TotalIdleTime) MeasureClockJumps(ScheduleResult result)
-    {
-        int jumps = 0, idle = 0, previousFinish = 0;
-        foreach (ScheduledOrder row in result.ScheduledOrders)
+        var fixtures = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "LegacyDatasets.json")))!;
+        foreach (var (name, csv) in fixtures)
         {
-            if (row.StartTime > previousFinish)
+            var orders = CsvOrderLoader.LoadFromText(csv);
+            foreach (var strategy in Enum.GetValues<SchedulingStrategy>())
+                SchedulerCorrectnessTests.AssertSchedulesEqual(new HeapScheduler(strategy).Schedule(orders), new LinearScanScheduler(strategy).Schedule(orders));
+            var priority = new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(orders);
+            if (name.StartsWith("02_")) Assert.Equal(5, new HeapScheduler(SchedulingStrategy.Fifo).Schedule(orders).LateCount);
+            if (name.StartsWith("03_")) Assert.Empty(orders);
+            if (name.StartsWith("04_")) Assert.Single(orders);
+            if (name.StartsWith("05_")) SchedulerCorrectnessTests.AssertSchedulesEqual(new HeapScheduler(SchedulingStrategy.Fifo).Schedule(orders), priority);
+            if (name.StartsWith("07_") || name.StartsWith("11_"))
             {
-                jumps++;
-                idle += row.StartTime - previousFinish;
+                int prev = 0, jumps = 0;
+                foreach (var row in priority.ScheduledOrders) { if (row.StartTime > prev) jumps++; prev = row.FinishTime; }
+                Assert.True(jumps >= (name.StartsWith("07_") ? 2 : 1));
             }
-            previousFinish = row.FinishTime;
+            if (name.StartsWith("08_")) Assert.Equal(orders.Count, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(orders).LateCount);
+            if (name.StartsWith("11_")) Assert.Equal(20, orders.Count);
         }
-        return (jumps, idle);
     }
 }

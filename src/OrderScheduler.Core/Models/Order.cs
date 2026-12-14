@@ -35,5 +35,7 @@ public sealed class Order
     }
 
     public override string ToString()
-        => $"{OrderId} (P={Priority}, Arr={ArrivalTime}, Proc={ProcessingTime}, DL={Deadline})";
+    {
+        return $"{OrderId} (P={Priority}, Arr={ArrivalTime}, Proc={ProcessingTime}, DL={Deadline})";
+    }
 }

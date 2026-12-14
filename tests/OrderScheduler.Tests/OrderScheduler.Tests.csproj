@@ -16,10 +16,13 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Update="ApprovedExpected.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="LegacyDatasets.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\OrderScheduler.Core\OrderScheduler.Core.csproj" />
+    <ProjectReference Include="..\..\src\OrderScheduler.App\OrderScheduler.App.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

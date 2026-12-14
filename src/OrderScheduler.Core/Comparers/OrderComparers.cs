@@ -19,12 +19,15 @@ public static class OrderComparers
         return cmp != 0 ? cmp : string.Compare(a.OrderId, b.OrderId, StringComparison.Ordinal);
     }
 
-    public static int Fifo(Order a, Order b) => CompareTieBreaker(a, b);
+    public static int Fifo(Order a, Order b)
+    {
+        return CompareTieBreaker(a, b);
+    }
 
-    // Đảo dấu b vs a vì Priority = 5 cao nhất nhưng MinHeap chọn phần tử nhỏ nhất
+    // Priority = 1 là cao nhất (5 là thấp nhất), cùng chiều tăng dần với MinHeap
     public static int HighestPriorityFirst(Order a, Order b)
     {
-        int cmp = b.Priority.CompareTo(a.Priority);
+        int cmp = a.Priority.CompareTo(b.Priority);
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
     }
 
@@ -40,21 +43,37 @@ public static class OrderComparers
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
     }
 
-    public static Comparison<Order> GetComparison(SchedulingStrategy strategy) => strategy switch
+    public static Comparison<Order> GetComparison(SchedulingStrategy strategy)
     {
-        SchedulingStrategy.Fifo => Fifo,
-        SchedulingStrategy.HighestPriorityFirst => HighestPriorityFirst,
-        SchedulingStrategy.ShortestJobFirst => ShortestJobFirst,
-        SchedulingStrategy.EarliestDeadlineFirst => EarliestDeadlineFirst,
-        _ => throw new ArgumentOutOfRangeException(nameof(strategy), strategy, "Chiến lược không hợp lệ.")
-    };
+        switch (strategy)
+        {
+            case SchedulingStrategy.Fifo:
+                return Fifo;
+            case SchedulingStrategy.HighestPriorityFirst:
+                return HighestPriorityFirst;
+            case SchedulingStrategy.ShortestJobFirst:
+                return ShortestJobFirst;
+            case SchedulingStrategy.EarliestDeadlineFirst:
+                return EarliestDeadlineFirst;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(strategy), strategy, "Chiến lược không hợp lệ.");
+        }
+    }
 
-    public static string GetDisplayName(SchedulingStrategy strategy) => strategy switch
+    public static string GetDisplayName(SchedulingStrategy strategy)
     {
-        SchedulingStrategy.Fifo => "FIFO",
-        SchedulingStrategy.HighestPriorityFirst => "Priority",
-        SchedulingStrategy.ShortestJobFirst => "SJF",
-        SchedulingStrategy.EarliestDeadlineFirst => "EDF",
-        _ => strategy.ToString()
-    };
+        switch (strategy)
+        {
+            case SchedulingStrategy.Fifo:
+                return "FIFO";
+            case SchedulingStrategy.HighestPriorityFirst:
+                return "Priority";
+            case SchedulingStrategy.ShortestJobFirst:
+                return "SJF";
+            case SchedulingStrategy.EarliestDeadlineFirst:
+                return "EDF";
+            default:
+                return strategy.ToString();
+        }
+    }
 }

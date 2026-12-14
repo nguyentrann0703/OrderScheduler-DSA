@@ -9,7 +9,10 @@ public sealed class ScheduledOrder
     public int WaitingTime { get; }
     public int Lateness { get; }
     public bool IsLate { get; }
-    public string StatusText => IsLate ? "Trễ" : "Đúng hạn";
+    public string StatusText
+    {
+        get { return IsLate ? "Trễ" : "Đúng hạn"; }
+    }
 
     public ScheduledOrder(int sequence, Order order, int startTime)
     {

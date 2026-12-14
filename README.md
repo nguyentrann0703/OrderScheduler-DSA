@@ -1,97 +1,48 @@
 # OrderScheduler-DSA
 
-Đồ án cuối khóa môn **Cấu trúc dữ liệu và Giải thuật** (UEH, C# `.NET 10`) — **Lập lịch đóng gói đơn hàng kho Thương mại điện tử** trên một bàn đóng gói duy nhất, không ngắt việc giữa chừng, đơn vị thời gian tính theo phút (`int`).
+Lập lịch trên một bàn đóng gói. Mỗi đơn được xử lý đến xong rồi mới làm đơn khác, đơn vị mô phỏng là phút. Dự án dùng C# và .NET 10, gồm thư viện Core, ứng dụng console và kiểm thử xUnit.
 
-## Mốc thời gian quan trọng
-- **Hạn nộp cứng LMS / Turnitin:** **23:59 Thứ Ba 15/12/2026** (nộp báo cáo `NhomX.docx` và mã nguồn `NhomX.zip <= 50MB`).
-- **Bảo vệ trực tuyến:** **Thứ Sáu 18/12/2026**.
+## Dữ liệu và quy tắc
 
----
+Thư mục `data/` chỉ có hai CSV bảy cột:
+- `01_standard_4_orders.csv`: A, B, C, D cùng đến lúc 0.
+- `02_dynamic_5_orders.csv`: các dòng A, B, C, E, D đến ở các thời điểm khác nhau.
 
-## Cấu trúc thư mục
-```text
-OrderScheduler-DSA/
-├── OrderScheduler.sln
-├── README.md
-├── data/                       # 11 bộ dữ liệu CSV 7 cột (chuẩn, ca biên, Flash Sale, 1.000 đơn)
-├── src/
-│   ├── OrderScheduler.Core/    # Thư viện lõi: Models, MinHeap<T> tự cài, Comparers, Schedulers, Benchmark, CsvOrderLoader, OrderDataGenerator
-│   └── OrderScheduler.App/     # Ứng dụng Console (menu tiếng Việt + cờ CLI cho demo bảo vệ & benchmark)
-└── tests/
-    └── OrderScheduler.Tests/   # Bộ kiểm thử xUnit (MinHeap, đúng đắn, ca biên, vét cạn SJF/EDF, BenchmarkRunner, 11 file CSV)
-```
+Header: `OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel`. Mô tả và kênh không chứa dấu phẩy. Mã phải duy nhất, ưu tiên từ 1 đến 5 (1 là cao nhất, 5 là thấp nhất), thời điểm đến và hạn không âm, xử lý phải dương. File đầu vào có thể có UTF-8 BOM.
 
----
+Bốn chiến lược là đến trước làm trước (FIFO), ưu tiên cao trước (Priority, giá trị 1 đứng trước 5), xử lý ngắn trước (SJF), hạn sớm trước (EDF). Cả bốn đều chọn phần tử có khóa chính nhỏ hơn trên `MinHeap<Order>`, khi bằng tiêu chí chính thì chọn đến sớm hơn rồi mã theo thứ tự Ordinal. Hai cách giải dùng cùng quy tắc: heap nhị phân tự cài và quét tuyến tính. Khi đối chiếu, chương trình chạy cả hai và kiểm mọi dòng cùng mọi chỉ số.
 
-## Yêu cầu môi trường & lệnh build / test
-- Đã cài **.NET 10 SDK** (`net10.0`). Kiểm tra bằng `dotnet --version`.
+## Build, test và chạy
 
 ```bash
-# 1. Build toàn bộ solution ở chế độ Release
 dotnet build OrderScheduler.sln -c Release
-
-# 2. Chạy toàn bộ bộ kiểm thử tự động xUnit
-dotnet test OrderScheduler.sln -c Release --verbosity normal
-```
-
----
-
-## Hướng dẫn chạy demo bảo vệ 3 phút (CLI)
-Ứng dụng hỗ trợ **menu tương tác tiếng Việt** (khi chạy không tham số) và các **cờ CLI chạy thẳng** để tránh gõ nhầm khi bảo vệ:
-
-```bash
-# 1. Demo chuẩn trên bộ 6 đơn kho mẫu (so sánh FIFO, Priority, SJF, EDF)
-dotnet run --project src/OrderScheduler.App -c Release -- --demo-standard
-
-# 2. Demo các ca biên: nhảy đồng hồ khi bàn rảnh, đơn đến giữa chừng, và luật phá hòa
-dotnet run --project src/OrderScheduler.App -c Release -- --demo-edge
-
-# 3. So sánh 4 chiến lược + kiểm chứng Heap vs LinearScan trên file CSV bất kỳ
-dotnet run --project src/OrderScheduler.App -c Release -- --compare data/01_standard_4_orders.csv
-dotnet run --project src/OrderScheduler.App -c Release -- --compare data/11_flash_sale_20_orders.csv
-
-# 4. Xem các cờ CLI hoặc mở menu tương tác tiếng Việt
-dotnet run --project src/OrderScheduler.App -c Release -- --help
+dotnet test OrderScheduler.sln -c Release
 dotnet run --project src/OrderScheduler.App -c Release
+dotnet run --project src/OrderScheduler.App -c Release -- --demo-standard
+dotnet run --project src/OrderScheduler.App -c Release -- --demo-dynamic
+dotnet run --project src/OrderScheduler.App -c Release -- --compare data/02_dynamic_5_orders.csv
+dotnet run --project src/OrderScheduler.App -c Release -- --csv "data/01_standard_4_orders.csv" priority compare
+dotnet run --project src/OrderScheduler.App -c Release -- --help
 ```
 
-Bốn chiến lược dùng chung hai cách cài đặt qua `IScheduler`. Heap dùng `MinHeap<Order>` tự cài, LinearScan quét danh sách đơn sẵn sàng. Cả hai nhảy đồng hồ tới đơn kế tiếp khi bàn rảnh, xử lý trọn từng đơn và phá hòa theo thời điểm đến rồi mã đơn (thứ tự ordinal).
+Menu gồm ví dụ bốn đơn, ví dụ năm đơn, so sánh bốn chiến lược, đọc CSV, đo thời gian và thoát. Hai ví dụ mặc định ưu tiên cao trước, hiển thị một lịch Heap và đối chiếu quét tuyến tính. Mục đọc CSV cho chọn chiến lược và cách giải.
 
-Menu gồm 1 demo bộ 02, 2 đối chiếu bộ 01 tính tay, 3 ca biên 07/10, 4 so sánh CSV, 5 liệt kê CSV, 6 benchmark và 0 thoát. Demo bộ 02 và mục 2 dùng vét cạn để đối chiếu thời gian chờ trung bình của SJF và độ trễ lớn nhất của EDF khi lô có tối đa 8 đơn, tất cả đến ở phút 0.
+Cờ `--csv <path> <fifo|priority|sjf|edf> <heap|linear|compare>` hỗ trợ đường dẫn có khoảng trắng khi đặt trong dấu nháy. `--demo-edge` là tên gọi cũ của ví dụ năm đơn, tương đương `--demo-dynamic`. Chạy DLL đã build từ thư mục khác vẫn tự tìm hai CSV cạnh cây dự án. EOF kết thúc menu hoặc hủy câu hỏi đang nhập.
 
----
+Kiểm thử giữ các ca validation, BOM và roundtrip, heap với PriorityQueue, đáp án độc lập của tám lịch, ca biên, phá hòa, hoán vị và không chồng lấn, 1.000 đơn, parity ngẫu nhiên, CLI và vét cạn. Vét cạn chỉ nằm trong dự án Tests, dùng đối chứng SJF và EDF với lô tĩnh tối đa tám đơn.
 
-## Đo hiệu năng thực nghiệm (Release Benchmark)
-Chạy ở chế độ **Release** (dùng `Stopwatch`, có lượt warm-up trước khi đo, không in Console trong vòng đo) để xuất 3 file CSV chuẩn UTF-8 (không BOM) vào `docs/ket-qua-do/`:
+## Đo mới
 
 ```bash
-dotnet run -c Release --project src/OrderScheduler.App -- --benchmark docs/ket-qua-do
+dotnet run --project src/OrderScheduler.App -c Release -- --benchmark docs/ket-qua-do
 ```
 
-Ba file CSV đầu ra gồm:
-1. `benchmark_scaling.csv` — Thời gian chạy Priority bằng Heap và LinearScan (`AvgMs`, `MedianMs`, `GrowthVsPrev`) từ $n = 100$ tới $100.000$ (`LinearScan` tự dừng/bỏ qua có ghi `Skipped_O_n2` ở cỡ lớn, đối chiếu khớp 100% với `HeapScheduler`).
-2. `benchmark_scenarios.csv` — So sánh 5 kịch bản dữ liệu tại $n = 5.000$ (`Random`, `SamePriority`, `PreSorted`, `ReverseSorted`, `FlashSalePeak`). Mỗi kịch bản có bốn hàng cho Priority bằng Heap và LinearScan, EDF bằng Heap và FIFO bằng Heap. `MatchesHeap` dùng lịch Heap của cùng chiến lược.
-3. `benchmark_quality_static.csv` — So sánh chất lượng lịch (4 chiến lược `FIFO`, `Priority`, `SJF`, `EDF` bằng Heap) trên bộ `01`, `02` và lô tĩnh $n = 1.000$.
+Chỉ đo thời gian thực trôi qua của lời gọi lập lịch bằng Stopwatch, đơn vị ms. Đây không phải thời gian CPU. Sinh dữ liệu, đọc/ghi file và in bảng nằm ngoài vùng đo. Có warm-up và thu gom rác trước từng nhóm đo.
 
----
+Đầu ra UTF-8 không BOM:
+- `benchmark_scaling.csv`: Priority, n = 100 đến 100.000, Heap năm lượt mỗi mốc, quét tuyến tính năm lượt khi n < 10.000 và ba lượt từ 10.000. Quét tối đa 25.000 đơn, các mốc bỏ qua có trạng thái rõ. Nếu trung bình một nhóm quét vượt 5.000 ms thì bỏ qua các nhóm quét tiếp theo.
+- `benchmark_quality.csv`: hai CSV mẫu nhân bốn chiến lược, tám hàng chất lượng, không trộn thời gian thực thi.
+- `benchmark_raw.csv`: từng lượt elapsed wall time và trạng thái bỏ qua.
+- `benchmark_metadata.json`: seed tái lập nội bộ, SHA, trạng thái source, máy, CPU, RAM, OS, SDK, cấu hình biên dịch và thời điểm đo.
 
-## Danh sách 11 bộ dữ liệu mẫu trong `data/`
-1. `01_standard_4_orders.csv` — Bộ 4 đơn A, B, C, D tính tay chuẩn hóa.
-2. `02_warehouse_6_orders.csv` — Bộ 6 đơn kho TMĐT đầu ca phân hóa giữa bốn chiến lược.
-3. `03_empty.csv` — File CSV chỉ có header (0 đơn).
-4. `04_single_order.csv` — Trường hợp chỉ có 1 đơn hàng đến ở phút 5.
-5. `05_same_priority.csv` — Tất cả đơn có cùng `Priority = 3`.
-6. `06_same_arrival_burst.csv` — Nhiều đơn đổ về đồng thời trong 2 đợt.
-7. `07_idle_gap_clock_jump.csv` — Có khoảng trống buộc đồng hồ nhảy và đơn đến trong lúc đang đóng gói.
-8. `08_all_late_overload.csv` — Tất cả đơn đều quá tải (trễ hạn).
-9. `10_tie_breaker_check.csv` — Trùng tiêu chí chính để kiểm chứng luật phá hòa `ArrivalTime -> OrderId`.
-10. `11_flash_sale_20_orders.csv` — 20 đơn giả lập 2 đợt cao điểm Flash Sale (seed `2026`).
-11. `12_large_1000_orders.csv` — 1.000 đơn ngẫu nhiên sinh bằng seed cố định `20261215`.
-
----
-
-## Lưu ý quan trọng trước khi nén ZIP nộp LMS (`<= 50MB`)
-Trước khi nén thư mục thành `NhomX.zip` để nộp lên LMS, **bắt buộc phải xóa** các thư mục build tạm và lịch sử git để tránh vượt giới hạn `50MB`:
-- Xóa toàn bộ thư mục `bin/` và `obj/` trong `src/OrderScheduler.Core/`, `src/OrderScheduler.App/`, `tests/OrderScheduler.Tests/` (hoặc chạy `dotnet clean` rồi xóa tay `bin/`, `obj/`).
-- Xóa thư mục ẩn `.git/` trong bản sao dùng để đóng gói ZIP (giữ nguyên repo làm việc gốc).
-- Kiểm tra dung lượng file `NhomX.zip` chắc chắn **<= 50MB** và giải nén thử sang thư mục khác để chạy `dotnet test` trước khi nộp.
+Bộ sinh chỉ tạo dữ liệu Random với seed truyền vào, hỗ trợ lô cùng đến lúc 0. Các kịch bản và CSV ca biên cũ được thay bằng fixture kiểm thử cố định. Kết quả chất lượng chỉ áp dụng cho hai bộ mẫu, không khẳng định một chiến lược luôn tốt nhất cho mọi dữ liệu.

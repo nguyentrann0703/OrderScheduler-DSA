@@ -10,7 +10,7 @@ internal static class ConsoleTablePrinter
         Console.WriteLine($"\n--- {title} (Tổng: {orders.Count} đơn) ---");
         if (orders.Count == 0) { Console.WriteLine("(Danh sách rỗng)"); return; }
 
-        Console.WriteLine($"{"STT",-4} | {"OrderId",-10} | {"Prio",4} | {"Arrival",7} | {"Proc",5} | {"Deadline",8} | {"Kênh",-15} | Mô tả");
+        Console.WriteLine($"{"STT",-4} | {"Mã đơn",-10} | {"Ưu tiên",4} | {"Đến",7} | {"Xử lý",5} | {"Hạn",8} | {"Kênh",-15} | Mô tả");
         Console.WriteLine(new string('-', 92));
 
         int show = Math.Min(orders.Count, maxRows);
@@ -24,10 +24,10 @@ internal static class ConsoleTablePrinter
 
     public static void PrintScheduleResult(ScheduleResult result, int maxRows = 30)
     {
-        Console.WriteLine($"\n=== {result.StrategyName} [{result.AlgorithmName}] ===");
+        Console.WriteLine($"\n=== {StrategyLabel(result.StrategyName)} [{AlgorithmLabel(result.AlgorithmName)}] ===");
         if (result.TotalOrders == 0) { Console.WriteLine("(Không có đơn hàng)"); return; }
 
-        Console.WriteLine($"{"Thứ tự",-7} | {"OrderId",-10} | {"Arrival",7} | {"Start",6} | {"Finish",6} | {"Wait",5} | {"Deadline",8} | {"Lateness",8} | Trạng thái");
+        Console.WriteLine($"{"Thứ tự",-7} | {"Mã đơn",-10} | {"Đến",7} | {"Bắt đầu",6} | {"Xong",6} | {"Chờ",5} | {"Hạn",8} | {"Trễ",8} | Trạng thái");
         Console.WriteLine(new string('-', 90));
 
         int show = Math.Min(result.ScheduledOrders.Count, maxRows);
@@ -51,13 +51,45 @@ internal static class ConsoleTablePrinter
 
         foreach (ScheduleResult r in results)
         {
-            string label = Truncate($"{r.StrategyName} ({r.AlgorithmName})", 38);
+            string label = Truncate($"{StrategyLabel(r.StrategyName)} ({AlgorithmLabel(r.AlgorithmName)})", 38);
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
                 "{0,-38} | {1,4} | {2,8:F2} | {3,7} | {4,8} | {5,7}",
                 label, r.TotalOrders, r.AverageWaitingTime, r.MaxLateness, r.TotalLateness, r.LateCount));
         }
     }
 
+    public static string StrategyLabel(string name)
+    {
+        switch (name)
+        {
+            case "FIFO":
+                return "Đến trước làm trước";
+            case "Priority":
+                return "Ưu tiên cao trước";
+            case "SJF":
+                return "Xử lý ngắn trước";
+            case "EDF":
+                return "Hạn sớm trước";
+            default:
+                return name;
+        }
+    }
+
+    private static string AlgorithmLabel(string name)
+    {
+        switch (name)
+        {
+            case "HeapScheduler":
+                return "Heap";
+            case "LinearScanScheduler":
+                return "Quét tuyến tính";
+            default:
+                return name;
+        }
+    }
+
     private static string Truncate(string s, int max)
-        => string.IsNullOrEmpty(s) || s.Length <= max ? s : s[..(max - 3)] + "...";
+    {
+        return string.IsNullOrEmpty(s) || s.Length <= max ? s : s[..(max - 3)] + "...";
+    }
 }

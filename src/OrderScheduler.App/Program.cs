@@ -1,4 +1,3 @@
-﻿using System.Globalization;
 using System.Text;
 using OrderScheduler.Core.Benchmark;
 using OrderScheduler.Core.Comparers;
@@ -10,8 +9,8 @@ namespace OrderScheduler.App;
 
 internal static class Program
 {
-    private static readonly SchedulingStrategy[] AllStrategies =
-        { SchedulingStrategy.Fifo, SchedulingStrategy.HighestPriorityFirst, SchedulingStrategy.ShortestJobFirst, SchedulingStrategy.EarliestDeadlineFirst };
+    private const string StaticFile = "01_standard_4_orders.csv";
+    private const string DynamicFile = "02_dynamic_5_orders.csv";
 
     public static int Main(string[] args)
     {
@@ -19,164 +18,187 @@ internal static class Program
         try
         {
             if (args.Length == 0) { RunInteractiveMenu(); return 0; }
-
-            switch (args[0].Trim().ToLowerInvariant())
+            switch (args[0].ToLowerInvariant())
             {
-                case "--help" or "-h" when args.Length == 1: PrintUsage(); return 0;
-                case "--demo-standard" when args.Length == 1: RunStandardDemo(); return 0;
-                case "--demo-edge" when args.Length == 1: RunEdgeDemo(); return 0;
-                case "--compare" when args.Length == 2: RunCompare(args[1], showBruteForce: false); return 0;
-                case "--benchmark" when args.Length <= 2: RunBenchmark(args.Length >= 2 ? args[1] : "docs/ket-qua-do"); return 0;
-                default:
-                    Console.Error.WriteLine($"Lệnh không hợp lệ hoặc thiếu tham số: {string.Join(' ', args)}");
-                    PrintUsage(); return 1;
+                case "--help" or "-h" when args.Length == 1: PrintUsage(); break;
+                case "--demo-standard" when args.Length == 1: RunExample(StaticFile); break;
+                case "--demo-dynamic" or "--demo-edge" when args.Length == 1: RunExample(DynamicFile); break;
+                case "--compare" when args.Length == 2: RunCompare(args[1]); break;
+                case "--csv" when args.Length == 4: RunCsv(args[1], ParseStrategy(args[2]), ParseMethod(args[3])); break;
+                case "--benchmark" when args.Length <= 2: RunBenchmark(args.Length == 2 ? args[1] : "docs/ket-qua-do"); break;
+                default: PrintUsage(); return 1;
             }
+            return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine($"[LỖI] {ex.Message}"); return 1; }
     }
 
-    private static void PrintUsage() => Console.WriteLine(
-        "OrderScheduler-DSA — Lập lịch đóng gói đơn hàng kho TMĐT\n" +
-        "  --demo-standard   Demo chuẩn 6 đơn (FIFO, Priority, SJF, EDF)\n" +
-        "  --demo-edge       Demo ca biên (nhảy đồng hồ, đến động & luật phá hòa)\n" +
-        "  --compare <csv>   So sánh 4 chiến lược + đối chiếu Heap vs LinearScan\n" +
-        "  --benchmark [dir] Chạy đo hiệu năng Release và xuất 3 file CSV (mặc định docs/ket-qua-do)\n" +
-        "  --help            Hiển thị hướng dẫn (không truyền cờ để mở menu)");
+    private static void PrintUsage()
+    {
+        Console.WriteLine(
+            "OrderScheduler — một bàn đóng gói xử lý trọn từng đơn\n" +
+            "  --demo-standard             Ví dụ 4 đơn đến cùng lúc, ưu tiên cao trước\n" +
+            "  --demo-dynamic              Ví dụ 5 đơn đến ở các thời điểm khác nhau\n" +
+            "  --demo-edge                 Tên gọi cũ của --demo-dynamic\n" +
+            "  --compare <csv>             So sánh bốn chiến lược\n" +
+            "  --csv <csv> <chiến lược> <cách giải>\n" +
+            "    Chiến lược: fifo | priority | sjf | edf\n" +
+            "    Cách giải: heap | linear | compare\n" +
+            "  --benchmark [dir]           Đo thời gian thực thi và xuất CSV + metadata\n" +
+            "  --help                      Hướng dẫn, không truyền cờ để mở menu");
+    }
 
     private static void RunInteractiveMenu()
     {
         while (true)
         {
-            PrintBanner("ORDER SCHEDULER DSA - KHO ĐÓNG GÓI THƯƠNG MẠI ĐIỆN TỬ (UEH)");
-            Console.WriteLine("  1. Demo chuẩn bảo vệ (data/02_warehouse_6_orders.csv)\n" +
-                              "  2. Kiểm chứng 4 đơn tính tay (data/01_standard_4_orders.csv)\n" +
-                              "  3. Demo ca biên, nhảy đồng hồ & phá hòa (data/07 & data/10)\n" +
-                              "  4. So sánh 4 chiến lược trên file CSV bất kỳ\n" +
-                              "  5. Liệt kê các file CSV mẫu trong data/\n" +
-                              "  6. Chạy đo hiệu năng (Benchmark -> 3 file CSV)\n  0. Thoát");
-            Console.Write("Chọn (0-6): ");
+            Console.WriteLine("\n1. Chạy ví dụ 4 đơn đến cùng lúc\n" +
+                "2. Chạy ví dụ 5 đơn đến ở các thời điểm khác nhau\n" +
+                "3. So sánh bốn chiến lược\n4. Đọc dữ liệu từ tệp CSV\n5. Đo thời gian chạy\n0. Thoát");
+            Console.Write("Chọn (0-5): ");
             string? choice = Console.ReadLine();
-            if (choice is null) break;
-
+            if (choice is null || choice.Trim() == "0") return;
             try
             {
                 switch (choice.Trim())
                 {
-                    case "1": RunStandardDemo(); break;
-                    case "2": RunCompare("data/01_standard_4_orders.csv", showBruteForce: true); break;
-                    case "3": RunEdgeDemo(); break;
-                    case "4": Console.Write("Đường dẫn CSV: "); RunPrompt(p => RunCompare(p, false)); break;
-                    case "5": ListDataFiles(); break;
-                    case "6": Console.Write("Thư mục xuất CSV (Enter = docs/ket-qua-do): "); string? d = Console.ReadLine(); RunBenchmark(string.IsNullOrWhiteSpace(d) ? "docs/ket-qua-do" : d.Trim()); break;
-                    case "0": return;
-                    default: Console.WriteLine("Vui lòng nhập số từ 0 đến 6."); break;
+                    case "1": RunExample(StaticFile); break;
+                    case "2": RunExample(DynamicFile); break;
+                    case "3":
+                        Console.Write("Chọn bộ (1: 4 đơn đến cùng lúc, 2: 5 đơn đến khác lúc): ");
+                        string? dataset = Console.ReadLine();
+                        if (dataset is null) return;
+                        RunCompare(ChooseDataset(dataset));
+                        break;
+                    case "4":
+                        Console.Write("Đường dẫn CSV: "); string? path = Console.ReadLine();
+                        if (path is null) return;
+                        Console.Write("Chiến lược (1: Đến trước làm trước, 2: Ưu tiên cao trước, 3: Xử lý ngắn trước, 4: Hạn sớm trước): ");
+                        string? strategy = Console.ReadLine();
+                        if (strategy is null) return;
+                        Console.Write("Cách giải (1: Heap, 2: Quét tuyến tính, 3: Đối chiếu cả hai): ");
+                        string? method = Console.ReadLine();
+                        if (method is null) return;
+                        path = path.Trim();
+                        if (path.Length >= 2 && path[0] == '"' && path[^1] == '"') path = path[1..^1];
+                        RunCsv(path, ParseStrategy(strategy), ParseMethod(method));
+                        break;
+                    case "5":
+                        Console.Write("Thư mục xuất (Enter = docs/ket-qua-do): ");
+                        string? dir = Console.ReadLine();
+                        if (dir is null) return;
+                        RunBenchmark(string.IsNullOrWhiteSpace(dir) ? "docs/ket-qua-do" : dir.Trim());
+                        break;
+                    default: Console.WriteLine("Vui lòng chọn từ 0 đến 5."); break;
                 }
             }
             catch (Exception ex) { Console.WriteLine($"[LỖI] {ex.Message}"); }
         }
     }
 
-    private static void RunStandardDemo()
+    private static string ChooseDataset(string value)
     {
-        RunCompare("data/02_warehouse_6_orders.csv", showBruteForce: true,
-            customTitle: "DEMO CHUẨN BẢO VỆ: BỘ 6 ĐƠN KHO TMĐT (ArrivalTime = 0)");
-    }
-
-    private static void RunEdgeDemo()
-    {
-        PrintBanner("DEMO CA BIÊN: NHẢY ĐỒNG HỒ, ĐẾN ĐỘNG & PHÁ HÒA");
-
-        List<Order> gapOrders = CsvOrderLoader.LoadFromFile(ResolveDataPath("data/07_idle_gap_clock_jump.csv"));
-        ConsoleTablePrinter.PrintOrdersTable("Bộ 07: Khoảng trống thời gian & đơn đến giữa chừng", gapOrders);
-        var edgeSummary = new List<ScheduleResult>();
-        foreach (SchedulingStrategy s in new[] { SchedulingStrategy.HighestPriorityFirst, SchedulingStrategy.ShortestJobFirst })
+        switch (value.Trim())
         {
-            ScheduleResult heap = RunAndVerifyHeap(gapOrders, s);
-            edgeSummary.Add(heap);
-            ConsoleTablePrinter.PrintScheduleResult(heap);
+            case "1":
+                return StaticFile;
+            case "2":
+                return DynamicFile;
+            default:
+                throw new ArgumentException("Chọn bộ 1 hoặc 2.");
         }
-        ConsoleTablePrinter.PrintComparisonSummary("TỔNG HỢP PRIORITY VÀ SJF TRÊN BỘ 07", edgeSummary);
-
-        List<Order> tieOrders = CsvOrderLoader.LoadFromFile(ResolveDataPath("data/10_tie_breaker_check.csv"));
-        ConsoleTablePrinter.PrintOrdersTable("Bộ 10: Luật phá hòa (ArrivalTime -> OrderId)", tieOrders);
-        var tieSummary = AllStrategies.Select(s => { var h = RunAndVerifyHeap(tieOrders, s); ConsoleTablePrinter.PrintScheduleResult(h); return h; }).ToList();
-        ConsoleTablePrinter.PrintComparisonSummary("TỔNG HỢP LUẬT PHÁ HÒA TRÊN BỘ 10", tieSummary);
     }
 
-    private static void RunCompare(string inputPath, bool showBruteForce, string? customTitle = null)
+    private static SchedulingStrategy ParseStrategy(string value)
     {
-        string path = ResolveDataPath(inputPath);
-        List<Order> orders = CsvOrderLoader.LoadFromFile(path);
-        PrintBanner(customTitle ?? $"SO SÁNH CHIẾN LƯỢC TRÊN: {path}");
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "1":
+            case "fifo":
+                return SchedulingStrategy.Fifo;
+            case "2":
+            case "priority":
+                return SchedulingStrategy.HighestPriorityFirst;
+            case "3":
+            case "sjf":
+                return SchedulingStrategy.ShortestJobFirst;
+            case "4":
+            case "edf":
+                return SchedulingStrategy.EarliestDeadlineFirst;
+            default:
+                throw new ArgumentException("Chiến lược phải là fifo, priority, sjf hoặc edf.");
+        }
+    }
+
+    private static string ParseMethod(string value)
+    {
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "1":
+            case "heap":
+                return "heap";
+            case "2":
+            case "linear":
+                return "linear";
+            case "3":
+            case "compare":
+                return "compare";
+            default:
+                throw new ArgumentException("Cách giải phải là heap, linear hoặc compare.");
+        }
+    }
+
+    private static void RunExample(string file)
+    {
+        RunCsv(file, SchedulingStrategy.HighestPriorityFirst, "compare");
+    }
+
+    private static void RunCsv(string file, SchedulingStrategy strategy, string method)
+    {
+        var orders = CsvOrderLoader.LoadFromFile(ResolveDataPath(file));
         ConsoleTablePrinter.PrintOrdersTable("Dữ liệu đầu vào", orders);
+        var result = method == "linear" ? new LinearScanScheduler(strategy).Schedule(orders) : new HeapScheduler(strategy).Schedule(orders);
+        if (method == "compare") Verify(result, new LinearScanScheduler(strategy).Schedule(orders));
+        ConsoleTablePrinter.PrintScheduleResult(result);
+    }
 
-        var summary = new List<ScheduleResult>();
-
-        foreach (SchedulingStrategy s in AllStrategies)
+    private static void RunCompare(string file)
+    {
+        var orders = CsvOrderLoader.LoadFromFile(ResolveDataPath(file));
+        ConsoleTablePrinter.PrintOrdersTable("Dữ liệu đầu vào", orders);
+        var results = new List<ScheduleResult>();
+        foreach (var strategy in Enum.GetValues<SchedulingStrategy>())
         {
-            ScheduleResult heap = RunAndVerifyHeap(orders, s);
-            summary.Add(heap);
-            ConsoleTablePrinter.PrintScheduleResult(heap);
-            Console.WriteLine($"[{heap.StrategyName}] Heap == LinearScan");
+            var heap = new HeapScheduler(strategy).Schedule(orders);
+            Verify(heap, new LinearScanScheduler(strategy).Schedule(orders));
+            results.Add(heap);
         }
+        ConsoleTablePrinter.PrintComparisonSummary("So sánh bốn chiến lược", results);
+    }
 
-        ConsoleTablePrinter.PrintComparisonSummary("BẢNG SO SÁNH TỔNG HỢP", summary);
-        if (showBruteForce) PrintBruteForce(orders);
+    private static void Verify(ScheduleResult heap, ScheduleResult linear)
+    {
+        if (!ScheduleComparison.AreEquivalent(heap, linear))
+            throw new InvalidOperationException("Heap và quét tuyến tính lệch dòng lịch hoặc chỉ số.");
+        Console.WriteLine($"[{ConsoleTablePrinter.StrategyLabel(heap.StrategyName)}] Heap và quét tuyến tính: khớp mọi dòng và chỉ số.");
     }
 
     private static void RunBenchmark(string outputDir)
     {
-        string dataDir = Path.GetDirectoryName(ResolveDataPath("data/01_standard_4_orders.csv"))!;
-        Console.WriteLine($"Đang chạy benchmark -> {Path.GetFullPath(outputDir)} ...");
-        BenchmarkSummary s = BenchmarkRunner.RunAll(outputDir, dataDir);
-        Console.WriteLine($"Hoàn tất! Đã xuất 3 file CSV:\n  - {s.ScalingCsvPath}\n  - {s.ScenariosCsvPath}\n  - {s.QualityStaticCsvPath}");
+        string dataDir = Path.GetDirectoryName(ResolveDataPath(StaticFile))!;
+        Console.WriteLine("Đang đo thời gian thực trôi qua của lập lịch (ms)...");
+        var result = BenchmarkRunner.RunAll(outputDir, dataDir);
+        Console.WriteLine($"Đã xuất:\n{result.ScalingCsvPath}\n{result.QualityCsvPath}\n{result.RawCsvPath}\n{result.MetadataPath}");
     }
 
-    private static void ListDataFiles()
+    private static string ResolveDataPath(string path)
     {
-        string dataDir = Path.GetDirectoryName(ResolveDataPath("data/01_standard_4_orders.csv"))!;
-        foreach (string file in Directory.GetFiles(dataDir, "*.csv").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
-            Console.WriteLine($"  - {Path.GetFileName(file)} ({CsvOrderLoader.LoadFromFile(file).Count} đơn)");
-    }
-
-    private static string ResolveDataPath(string inputPath)
-    {
-        if (File.Exists(inputPath)) return Path.GetFullPath(inputPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (File.Exists(path)) return Path.GetFullPath(path);
         foreach (string root in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
             for (var dir = new DirectoryInfo(root); dir is not null; dir = dir.Parent)
-                foreach (string candidate in new[] { Path.Combine(dir.FullName, inputPath), Path.Combine(dir.FullName, "data", inputPath) })
+                foreach (string candidate in new[] { Path.Combine(dir.FullName, path), Path.Combine(dir.FullName, "data", path) })
                     if (File.Exists(candidate)) return candidate;
-
-        throw new FileNotFoundException($"Không tìm thấy file CSV: {inputPath}", inputPath);
+        throw new FileNotFoundException($"Không tìm thấy tệp CSV: {path}", path);
     }
-
-    private static ScheduleResult RunAndVerifyHeap(IReadOnlyList<Order> orders, SchedulingStrategy s)
-    {
-        ScheduleResult heap = new HeapScheduler(s).Schedule(orders);
-        VerifyEquivalent(heap, new LinearScanScheduler(s).Schedule(orders));
-        return heap;
-    }
-
-    private static void PrintBruteForce(IReadOnlyList<Order> orders)
-    {
-        if (orders.Count == 0 || orders.Count > BruteForceVerifier.MaxSupportedOrders || orders.Any(o => o.ArrivalTime != 0)) return;
-        BruteForceOptimalResult opt = BruteForceVerifier.FindOptimal(orders);
-        Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-            "Kiểm chứng vét cạn ({0} hoán vị): Chờ TB tối ưu (SJF) = {1:F2}, Max Trễ tối ưu (EDF) = {2}.",
-            opt.PermutationsChecked, opt.OptimalAverageWaitingTime, opt.OptimalMaxLateness));
-    }
-
-    private static void VerifyEquivalent(ScheduleResult a, ScheduleResult b)
-    {
-        if (!SchedulesMatch(a, b))
-            throw new InvalidOperationException($"Sai lệch lịch trình giữa {a.AlgorithmName} và {b.AlgorithmName} ({a.StrategyName}).");
-    }
-
-    private static bool SchedulesMatch(ScheduleResult a, ScheduleResult b) =>
-        a.ScheduledOrders.Count == b.ScheduledOrders.Count &&
-        a.ScheduledOrders.Zip(b.ScheduledOrders).All(p =>
-            p.First.Order.OrderId == p.Second.Order.OrderId && p.First.StartTime == p.Second.StartTime && p.First.FinishTime == p.Second.FinishTime);
-
-    private static void RunPrompt(Action<string> action) { string? s = Console.ReadLine(); if (!string.IsNullOrWhiteSpace(s)) action(s.Trim()); }
-    private static void PrintBanner(string title) => Console.WriteLine($"\n======================================================================\n  {title}\n======================================================================");
 }

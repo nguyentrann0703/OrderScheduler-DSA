@@ -8,7 +8,10 @@ namespace OrderScheduler.Core.Schedulers;
 public sealed class HeapScheduler : IScheduler
 {
     private readonly Comparison<Order> _comparison;
-    public string AlgorithmName => "HeapScheduler";
+    public string AlgorithmName
+    {
+        get { return "HeapScheduler"; }
+    }
     public string StrategyName { get; }
 
     public HeapScheduler(Comparison<Order> comparison, string strategyName)

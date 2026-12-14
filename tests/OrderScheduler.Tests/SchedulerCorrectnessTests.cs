@@ -22,14 +22,14 @@ public sealed class SchedulerCorrectnessTests
         return new List<Order>
         {
             new("A", 3, 0, 6, 8, "Đơn A", "Shopee"),
-            new("B", 5, 0, 2, 4, "Đơn B", "Shopee Express"),
-            new("C", 1, 0, 8, 20, "Đơn C", "Standard"),
-            new("D", 4, 0, 3, 9, "Đơn D", "Lazada Instant")
+            new("B", 1, 0, 2, 4, "Đơn B", "Shopee Express"),
+            new("C", 5, 0, 8, 20, "Đơn C", "Standard"),
+            new("D", 2, 0, 3, 9, "Đơn D", "Lazada Instant")
         };
     }
 
     [Fact]
-    public void Standard4Orders_MatchesHandCalculatedMetricsForFifoSjfAndEdf()
+    public void LegacyStandard4Orders_MatchesHandCalculatedMetricsForFifoSjfAndEdf()
     {
         List<Order> orders = CreateStandard4Orders();
 
@@ -85,17 +85,8 @@ public sealed class SchedulerCorrectnessTests
         for (int i = 0; i < 100; i++)
         {
             bool staticBatch = i < 50;
-            DatasetScenario scenario = (i % 5) switch
-            {
-                0 => DatasetScenario.Random,
-                1 => DatasetScenario.SamePriority,
-                2 => DatasetScenario.PreSorted,
-                3 => DatasetScenario.ReverseSorted,
-                _ => DatasetScenario.FlashSalePeak
-            };
-
             int count = 5 + (i % 25);
-            List<Order> orders = OrderDataGenerator.Generate(count, scenario, seed: 1000 + i, staticBatch);
+            List<Order> orders = OrderDataGenerator.Generate(count, seed: 1000 + i, staticBatch);
 
             foreach (SchedulingStrategy strategy in AllStrategies)
             {
@@ -122,7 +113,7 @@ public sealed class SchedulerCorrectnessTests
             // Sinh các lô đơn đầu ca với hạn chót vừa phải để có cả đúng hạn lẫn trễ hạn
             for (int j = 0; j < n; j++)
             {
-                int priority = rng.Next(1, 6);
+                int priority = 6 - rng.Next(1, 6);
                 int proc = rng.Next(2, 10);
                 int deadline = proc + rng.Next(1, n * 4);
                 orders.Add(new Order($"BF{j + 1}", priority, 0, proc, deadline));
@@ -140,7 +131,7 @@ public sealed class SchedulerCorrectnessTests
     [Fact]
     public void BruteForceVerifier_ValidatesMaxOrderCountAndStaticBatchPrecondition()
     {
-        var nineOrders = OrderDataGenerator.Generate(9, DatasetScenario.Random, seed: 77, staticBatch: true);
+        var nineOrders = OrderDataGenerator.Generate(9, seed: 77, staticBatch: true);
         Assert.Throws<ArgumentOutOfRangeException>(() => BruteForceVerifier.FindOptimal(nineOrders));
 
         var dynamicOrders = new List<Order> { new("D1", 3, 1, 4, 10) };
@@ -154,6 +145,7 @@ public sealed class SchedulerCorrectnessTests
         Assert.Equal(expected.TotalLateness, actual.TotalLateness);
         Assert.Equal(expected.MaxLateness, actual.MaxLateness);
         Assert.Equal(expected.LateCount, actual.LateCount);
+        Assert.Equal(expected.ScheduledOrders.Count, actual.ScheduledOrders.Count);
 
         for (int i = 0; i < expected.ScheduledOrders.Count; i++)
         {
