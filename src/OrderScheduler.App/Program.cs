@@ -33,17 +33,20 @@ internal static class Program
         catch (Exception ex) { Console.Error.WriteLine($"[LỖI] {ex.Message}"); return 1; }
     }
 
-    private static void PrintUsage() => Console.WriteLine(
-        "OrderScheduler — một bàn đóng gói xử lý trọn từng đơn\n" +
-        "  --demo-standard             Ví dụ 4 đơn đến cùng lúc, ưu tiên cao trước\n" +
-        "  --demo-dynamic              Ví dụ 5 đơn đến ở các thời điểm khác nhau\n" +
-        "  --demo-edge                 Tên gọi cũ của --demo-dynamic\n" +
-        "  --compare <csv>             So sánh bốn chiến lược\n" +
-        "  --csv <csv> <chiến lược> <cách giải>\n" +
-        "    Chiến lược: fifo | priority | sjf | edf\n" +
-        "    Cách giải: heap | linear | compare\n" +
-        "  --benchmark [dir]           Đo thời gian thực thi và xuất CSV + metadata\n" +
-        "  --help                      Hướng dẫn, không truyền cờ để mở menu");
+    private static void PrintUsage()
+    {
+        Console.WriteLine(
+            "OrderScheduler — một bàn đóng gói xử lý trọn từng đơn\n" +
+            "  --demo-standard             Ví dụ 4 đơn đến cùng lúc, ưu tiên cao trước\n" +
+            "  --demo-dynamic              Ví dụ 5 đơn đến ở các thời điểm khác nhau\n" +
+            "  --demo-edge                 Tên gọi cũ của --demo-dynamic\n" +
+            "  --compare <csv>             So sánh bốn chiến lược\n" +
+            "  --csv <csv> <chiến lược> <cách giải>\n" +
+            "    Chiến lược: fifo | priority | sjf | edf\n" +
+            "    Cách giải: heap | linear | compare\n" +
+            "  --benchmark [dir]           Đo thời gian thực thi và xuất CSV + metadata\n" +
+            "  --help                      Hướng dẫn, không truyền cờ để mở menu");
+    }
 
     private static void RunInteractiveMenu()
     {
@@ -93,27 +96,62 @@ internal static class Program
         }
     }
 
-    private static string ChooseDataset(string value) => value.Trim() switch
+    private static string ChooseDataset(string value)
     {
-        "1" => StaticFile, "2" => DynamicFile, _ => throw new ArgumentException("Chọn bộ 1 hoặc 2.")
-    };
+        switch (value.Trim())
+        {
+            case "1":
+                return StaticFile;
+            case "2":
+                return DynamicFile;
+            default:
+                throw new ArgumentException("Chọn bộ 1 hoặc 2.");
+        }
+    }
 
-    private static SchedulingStrategy ParseStrategy(string value) => value.Trim().ToLowerInvariant() switch
+    private static SchedulingStrategy ParseStrategy(string value)
     {
-        "1" or "fifo" => SchedulingStrategy.Fifo,
-        "2" or "priority" => SchedulingStrategy.HighestPriorityFirst,
-        "3" or "sjf" => SchedulingStrategy.ShortestJobFirst,
-        "4" or "edf" => SchedulingStrategy.EarliestDeadlineFirst,
-        _ => throw new ArgumentException("Chiến lược phải là fifo, priority, sjf hoặc edf.")
-    };
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "1":
+            case "fifo":
+                return SchedulingStrategy.Fifo;
+            case "2":
+            case "priority":
+                return SchedulingStrategy.HighestPriorityFirst;
+            case "3":
+            case "sjf":
+                return SchedulingStrategy.ShortestJobFirst;
+            case "4":
+            case "edf":
+                return SchedulingStrategy.EarliestDeadlineFirst;
+            default:
+                throw new ArgumentException("Chiến lược phải là fifo, priority, sjf hoặc edf.");
+        }
+    }
 
-    private static string ParseMethod(string value) => value.Trim().ToLowerInvariant() switch
+    private static string ParseMethod(string value)
     {
-        "1" or "heap" => "heap", "2" or "linear" => "linear", "3" or "compare" => "compare",
-        _ => throw new ArgumentException("Cách giải phải là heap, linear hoặc compare.")
-    };
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "1":
+            case "heap":
+                return "heap";
+            case "2":
+            case "linear":
+                return "linear";
+            case "3":
+            case "compare":
+                return "compare";
+            default:
+                throw new ArgumentException("Cách giải phải là heap, linear hoặc compare.");
+        }
+    }
 
-    private static void RunExample(string file) => RunCsv(file, SchedulingStrategy.HighestPriorityFirst, "compare");
+    private static void RunExample(string file)
+    {
+        RunCsv(file, SchedulingStrategy.HighestPriorityFirst, "compare");
+    }
 
     private static void RunCsv(string file, SchedulingStrategy strategy, string method)
     {

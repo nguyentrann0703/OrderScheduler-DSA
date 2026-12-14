@@ -58,17 +58,38 @@ internal static class ConsoleTablePrinter
         }
     }
 
-    public static string StrategyLabel(string name) => name switch
+    public static string StrategyLabel(string name)
     {
-        "FIFO" => "Đến trước làm trước", "Priority" => "Ưu tiên cao trước",
-        "SJF" => "Xử lý ngắn trước", "EDF" => "Hạn sớm trước", _ => name
-    };
+        switch (name)
+        {
+            case "FIFO":
+                return "Đến trước làm trước";
+            case "Priority":
+                return "Ưu tiên cao trước";
+            case "SJF":
+                return "Xử lý ngắn trước";
+            case "EDF":
+                return "Hạn sớm trước";
+            default:
+                return name;
+        }
+    }
 
-    private static string AlgorithmLabel(string name) => name switch
+    private static string AlgorithmLabel(string name)
     {
-        "HeapScheduler" => "Heap", "LinearScanScheduler" => "Quét tuyến tính", _ => name
-    };
+        switch (name)
+        {
+            case "HeapScheduler":
+                return "Heap";
+            case "LinearScanScheduler":
+                return "Quét tuyến tính";
+            default:
+                return name;
+        }
+    }
 
     private static string Truncate(string s, int max)
-        => string.IsNullOrEmpty(s) || s.Length <= max ? s : s[..(max - 3)] + "...";
+    {
+        return string.IsNullOrEmpty(s) || s.Length <= max ? s : s[..(max - 3)] + "...";
+    }
 }

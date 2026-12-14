@@ -162,7 +162,14 @@ public static class BenchmarkRunner
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { return "Unavailable"; }
     }
 
-    private static string LinuxValue(string path, string key) => File.Exists(path)
-        ? File.ReadLines(path).FirstOrDefault(l => l.StartsWith(key, StringComparison.Ordinal))?.Split(':', 2)[1].Trim() ?? "Unavailable"
-        : "Unavailable";
+    private static string LinuxValue(string path, string key)
+    {
+        if (!File.Exists(path))
+            return "Unavailable";
+
+        return File.ReadLines(path)
+            .FirstOrDefault(l => l.StartsWith(key, StringComparison.Ordinal))?
+            .Split(':', 2)[1]
+            .Trim() ?? "Unavailable";
+    }
 }

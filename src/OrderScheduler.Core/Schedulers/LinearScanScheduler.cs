@@ -7,7 +7,10 @@ namespace OrderScheduler.Core.Schedulers;
 public sealed class LinearScanScheduler : IScheduler
 {
     private readonly Comparison<Order> _comparison;
-    public string AlgorithmName => "LinearScanScheduler";
+    public string AlgorithmName
+    {
+        get { return "LinearScanScheduler"; }
+    }
     public string StrategyName { get; }
 
     public LinearScanScheduler(Comparison<Order> comparison, string strategyName)

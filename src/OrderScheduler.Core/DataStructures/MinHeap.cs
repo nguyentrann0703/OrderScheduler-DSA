@@ -5,8 +5,15 @@ public sealed class MinHeap<T>
     private readonly List<T> _items = new();
     private readonly Comparison<T> _comparison;
 
-    public int Count => _items.Count;
-    public bool IsEmpty => _items.Count == 0;
+    public int Count
+    {
+        get { return _items.Count; }
+    }
+
+    public bool IsEmpty
+    {
+        get { return _items.Count == 0; }
+    }
 
     public MinHeap(Comparison<T> comparison)
     {
@@ -42,7 +49,10 @@ public sealed class MinHeap<T>
         return root;
     }
 
-    public T[] ToArray() => _items.ToArray();
+    public T[] ToArray()
+    {
+        return _items.ToArray();
+    }
 
     private void SiftUp(int i)
     {
