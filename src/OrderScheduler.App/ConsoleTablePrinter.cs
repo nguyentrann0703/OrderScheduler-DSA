@@ -5,74 +5,58 @@ namespace OrderScheduler.App;
 
 internal static class ConsoleTablePrinter
 {
+    private static readonly CultureInfo DisplayCulture = CultureInfo.GetCultureInfo("vi-VN");
+
     public static void PrintOrdersTable(string title, IReadOnlyList<Order> orders, int maxRows = 25)
     {
-        Console.WriteLine($"\n--- {title} (Tổng: {orders.Count} đơn) ---");
-        if (orders.Count == 0) { Console.WriteLine("(Danh sách rỗng)"); return; }
+        Console.WriteLine($"\n--- {title} (Tổng: {orders.Count} đơn; thời gian: phút) ---");
+        if (orders.Count == 0) { Console.WriteLine("(Không có đơn hàng)"); return; }
 
-        Console.WriteLine($"{"STT",-4} | {"Mã đơn",-10} | {"Ưu tiên",4} | {"Đến",7} | {"Xử lý",5} | {"Hạn",8} | {"Kênh",-15} | Mô tả");
-        Console.WriteLine(new string('-', 92));
-
-        int show = Math.Min(orders.Count, maxRows);
-        for (int i = 0; i < show; i++)
+        var rows = orders.Take(maxRows).Select(o => new[]
         {
-            Order o = orders[i];
-            Console.WriteLine($"{i + 1,-4} | {o.OrderId,-10} | {o.Priority,4} | {o.ArrivalTime,7} | {o.ProcessingTime,5} | {o.Deadline,8} | {Truncate(o.Channel, 15),-15} | {o.Description}");
-        }
+            o.OrderId, $"{o.Priority}", $"{o.ArrivalTime}", $"{o.ProcessingTime}", $"{o.Deadline}"
+        }).ToArray();
+        PrintTable(["Mã đơn", "Mức ưu tiên", "Thời điểm đến", "Thời gian xử lý", "Hạn hoàn thành"], rows, 1, 2, 3, 4);
         if (orders.Count > maxRows) Console.WriteLine($"... (ẩn {orders.Count - maxRows} đơn còn lại)");
     }
 
-    public static void PrintScheduleResult(ScheduleResult result, int maxRows = 30)
+    public static void PrintScheduleResult(ScheduleResult result)
     {
-        Console.WriteLine($"\n=== {StrategyLabel(result.StrategyName)} [{AlgorithmLabel(result.AlgorithmName)}] ===");
+        Console.WriteLine($"\n=== Lịch xử lý — {result.StrategyName} · {AlgorithmLabel(result.AlgorithmName)} ===");
         if (result.TotalOrders == 0) { Console.WriteLine("(Không có đơn hàng)"); return; }
+        Console.WriteLine("Đơn vị thời gian: phút.");
 
-        Console.WriteLine($"{"Thứ tự",-7} | {"Mã đơn",-10} | {"Đến",7} | {"Bắt đầu",6} | {"Xong",6} | {"Chờ",5} | {"Hạn",8} | {"Trễ",8} | Trạng thái");
-        Console.WriteLine(new string('-', 90));
-
-        int show = Math.Min(result.ScheduledOrders.Count, maxRows);
-        for (int i = 0; i < show; i++)
+        var rows = result.ScheduledOrders.Select(r => new[]
         {
-            ScheduledOrder r = result.ScheduledOrders[i];
-            Console.WriteLine($"{r.Sequence,-7} | {r.Order.OrderId,-10} | {r.Order.ArrivalTime,7} | {r.StartTime,6} | {r.FinishTime,6} | {r.WaitingTime,5} | {r.Order.Deadline,8} | {r.Lateness,8} | {r.StatusText}");
-        }
-        if (result.ScheduledOrders.Count > maxRows) Console.WriteLine($"... (ẩn {result.ScheduledOrders.Count - maxRows} dòng)");
+            $"{r.Sequence}", r.Order.OrderId, $"{r.Order.ArrivalTime}", $"{r.StartTime}", $"{r.FinishTime}",
+            $"{r.WaitingTime}", $"{r.Order.Deadline}", $"{r.Lateness}", r.IsLate ? "Trễ hạn" : "Đúng hạn"
+        }).ToArray();
+        PrintTable(["Thứ tự", "Mã đơn", "Đến", "Bắt đầu", "Hoàn thành", "Chờ", "Hạn", "Trễ", "Trạng thái"], rows, 0, 2, 3, 4, 5, 6, 7);
 
-        Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-            "Tổng kết: Chờ TB = {0:F2} phút | Max Trễ = {1} | Tổng Trễ = {2} | Đơn trễ = {3}/{4}",
-            result.AverageWaitingTime, result.MaxLateness, result.TotalLateness, result.LateCount, result.TotalOrders));
+        Console.WriteLine($"Thời gian chờ trung bình: {FormatAverage(result.AverageWaitingTime)} phút");
+        Console.WriteLine($"Độ trễ lớn nhất: {result.MaxLateness} phút");
+        Console.WriteLine($"Tổng độ trễ: {result.TotalLateness} phút");
+        Console.WriteLine($"Số đơn trễ hạn: {result.LateCount}/{result.TotalOrders}");
     }
 
     public static void PrintComparisonSummary(string title, IReadOnlyList<ScheduleResult> results)
     {
-        Console.WriteLine($"\n=== {title} ===");
-        Console.WriteLine($"{"Chiến lược (Thuật toán)",-38} | {"Đơn",4} | {"TB Chờ",8} | {"Max Trễ",7} | {"Tổng Trễ",8} | {"Đơn trễ",7}");
-        Console.WriteLine(new string('-', 88));
+        if (results.Count == 0) { Console.WriteLine("(Không có đơn hàng)"); return; }
+        Console.WriteLine($"\n=== {title} — {results[0].TotalOrders} đơn · {AlgorithmLabel(results[0].AlgorithmName)} ===");
+        Console.WriteLine("Đơn vị thời gian: phút.");
+        if (results[0].TotalOrders == 0) { Console.WriteLine("(Không có đơn hàng)"); return; }
 
-        foreach (ScheduleResult r in results)
+        var rows = results.Select(r => new[]
         {
-            string label = Truncate($"{StrategyLabel(r.StrategyName)} ({AlgorithmLabel(r.AlgorithmName)})", 38);
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "{0,-38} | {1,4} | {2,8:F2} | {3,7} | {4,8} | {5,7}",
-                label, r.TotalOrders, r.AverageWaitingTime, r.MaxLateness, r.TotalLateness, r.LateCount));
-        }
+            r.StrategyName, SummarySequence(r), FormatAverage(r.AverageWaitingTime),
+            $"{r.MaxLateness}", $"{r.TotalLateness}", $"{r.LateCount}"
+        }).ToArray();
+        PrintTable(["Chiến lược", "Thứ tự xử lý", "Chờ trung bình", "Trễ lớn nhất", "Tổng độ trễ", "Số đơn trễ hạn"], rows, 2, 3, 4, 5);
     }
 
-    public static string StrategyLabel(string name)
+    private static string FormatAverage(double value)
     {
-        switch (name)
-        {
-            case "FIFO":
-                return "Đến trước làm trước";
-            case "Priority":
-                return "Ưu tiên cao trước";
-            case "SPT":
-                return "Xử lý ngắn trước";
-            case "EDD":
-                return "Hạn sớm trước";
-            default:
-                return name;
-        }
+        return value.ToString("F2", DisplayCulture);
     }
 
     private static string AlgorithmLabel(string name)
@@ -80,16 +64,31 @@ internal static class ConsoleTablePrinter
         switch (name)
         {
             case "HeapScheduler":
-                return "Heap";
+                return "Binary Heap";
             case "LinearScanScheduler":
-                return "Quét tuyến tính";
+                return "Danh sách tuyến tính";
             default:
                 return name;
         }
     }
 
-    private static string Truncate(string s, int max)
+    private static string SummarySequence(ScheduleResult result)
     {
-        return string.IsNullOrEmpty(s) || s.Length <= max ? s : s[..(max - 3)] + "...";
+        const int maxLength = 48;
+        string sequence = string.Join(" → ", result.ScheduledOrders.Select(r => r.Order.OrderId));
+        if (sequence.Length <= maxLength) return sequence;
+        int boundary = sequence.LastIndexOf(" → ", maxLength - " → ...".Length, StringComparison.Ordinal);
+        return boundary >= 0 ? sequence[..boundary] + " → ..." : sequence[..(maxLength - 3)] + "...";
+    }
+
+    private static void PrintTable(string[] headers, IReadOnlyList<string[]> rows, params int[] numericColumns)
+    {
+        int[] widths = headers.Select((header, i) => Math.Max(header.Length, rows.Select(row => row[i].Length).DefaultIfEmpty().Max())).ToArray();
+        string FormatRow(string[] cells) => string.Join(" | ", cells.Select((cell, i) =>
+            numericColumns.Contains(i) ? cell.PadLeft(widths[i]) : cell.PadRight(widths[i])));
+        string heading = FormatRow(headers);
+        Console.WriteLine(heading);
+        Console.WriteLine(new string('-', heading.Length));
+        foreach (string[] row in rows) Console.WriteLine(FormatRow(row));
     }
 }
