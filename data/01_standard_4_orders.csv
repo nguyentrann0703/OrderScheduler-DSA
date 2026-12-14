@@ -1,5 +1,5 @@
 OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
-A,2,0,6,15,Đồ gia dụng thường,Standard
-B,5,0,4,10,Điện thoại VIP,Shopee Express
+A,4,0,6,15,Đồ gia dụng thường,Standard
+B,1,0,4,10,Điện thoại VIP,Shopee Express
 C,3,0,2,12,Phụ kiện cáp sạc,TikTok Shop
-D,4,0,5,6,Mỹ phẩm hạn gấp,Lazada Instant
+D,2,0,5,6,Mỹ phẩm hạn gấp,Lazada Instant

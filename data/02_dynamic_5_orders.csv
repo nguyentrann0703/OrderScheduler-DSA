@@ -1,6 +1,6 @@
 OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel
-A,2,0,5,12,Đơn thường mở ca,Standard
+A,4,0,5,12,Đơn thường mở ca,Standard
 B,3,1,2,12,Đơn phụ kiện đến lúc bàn bận,TikTok Shop
-C,5,2,4,9,Đơn VIP đến lúc bàn bận,Shopee Express
-E,4,15,2,18,Đơn chiều cùng mức ưu tiên,Web VIP
-D,4,15,4,20,Đơn chiều cùng mức ưu tiên,Lazada Instant
+C,1,2,4,9,Đơn VIP đến lúc bàn bận,Shopee Express
+E,2,15,2,18,Đơn chiều cùng mức ưu tiên,Web VIP
+D,2,15,4,20,Đơn chiều cùng mức ưu tiên,Lazada Instant

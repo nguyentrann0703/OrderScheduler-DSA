@@ -53,9 +53,9 @@ public sealed class SimulationEdgeCaseTests
     {
         var orders = new List<Order>
         {
-            new("O1", 1, 0, 6, 10),
-            new("O2", 5, 2, 3, 8),   // Đến ở phút 2 khi O1 đang chạy tới phút 6
-            new("O3", 5, 20, 4, 25)  // Sau khi O2 xong ở phút 9, bàn rảnh 11 phút rồi nhảy tới 20
+            new("O1", 5, 0, 6, 10),
+            new("O2", 1, 2, 3, 8),   // Đến ở phút 2 khi O1 đang chạy tới phút 6
+            new("O3", 1, 20, 4, 25)  // Sau khi O2 xong ở phút 9, bàn rảnh 11 phút rồi nhảy tới 20
         };
 
         ScheduleResult result = new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(orders);
@@ -80,14 +80,14 @@ public sealed class SimulationEdgeCaseTests
     {
         var orders = new List<Order>
         {
-            new("B02", 4, 2, 5, 20),
-            new("A10", 4, 0, 5, 20),
-            new("A02", 4, 0, 5, 20),
-            new("B01", 4, 2, 5, 20)
+            new("B02", 2, 2, 5, 20),
+            new("A10", 2, 0, 5, 20),
+            new("A02", 2, 0, 5, 20),
+            new("B01", 2, 2, 5, 20)
         };
 
         // Tại t = 0 chỉ có A10, A02 -> A02 thắng nhờ OrderId.
-        // Khi A02 xong ở t = 5, tập sẵn sàng gồm A10 (arr=0), B01 (arr=2), B02 (arr=2) -> cùng Priority=4 nên A10 thắng nhờ ArrivalTime=0!
+        // Khi A02 xong ở t = 5, tập sẵn sàng gồm A10 (arr=0), B01 (arr=2), B02 (arr=2) -> cùng Priority=2 nên A10 thắng nhờ ArrivalTime=0!
         ScheduleResult result = new HeapScheduler(SchedulingStrategy.HighestPriorityFirst).Schedule(orders);
         Assert.Equal(new[] { "A02", "A10", "B01", "B02" }, new[]
         {
@@ -135,7 +135,7 @@ public sealed class SimulationEdgeCaseTests
         string bomCsv =
             "\uFEFF" + CsvOrderLoader.ExpectedHeader + "\r\n" +
             "\r\n" +
-            "Q1,5,0,4,10,Combo mỹ phẩm dưỡng da,Shopee Express\r\n" +
+            "Q1,1,0,4,10,Combo mỹ phẩm dưỡng da,Shopee Express\r\n" +
             "   \r\n";
 
         List<Order> parsed = CsvOrderLoader.LoadFromText(bomCsv);

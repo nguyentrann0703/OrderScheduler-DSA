@@ -2,12 +2,12 @@
   "datasets": {
     "static_4_orders": {
       "suggestedPath": "data/01_standard_4_orders.csv",
-      "csvText": "OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel\nA,2,0,6,15,Đồ gia dụng thường,Standard\nB,5,0,4,10,Điện thoại VIP,Shopee Express\nC,3,0,2,12,Phụ kiện cáp sạc,TikTok Shop\nD,4,0,5,6,Mỹ phẩm hạn gấp,Lazada Instant",
+      "csvText": "OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel\nA,4,0,6,15,Đồ gia dụng thường,Standard\nB,1,0,4,10,Điện thoại VIP,Shopee Express\nC,3,0,2,12,Phụ kiện cáp sạc,TikTok Shop\nD,2,0,5,6,Mỹ phẩm hạn gấp,Lazada Instant",
       "orders": [
-        {"orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 6, "deadline": 15, "description": "Đồ gia dụng thường", "channel": "Standard"},
-        {"orderId": "B", "priority": 5, "arrivalTime": 0, "processingTime": 4, "deadline": 10, "description": "Điện thoại VIP", "channel": "Shopee Express"},
+        {"orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 6, "deadline": 15, "description": "Đồ gia dụng thường", "channel": "Standard"},
+        {"orderId": "B", "priority": 1, "arrivalTime": 0, "processingTime": 4, "deadline": 10, "description": "Điện thoại VIP", "channel": "Shopee Express"},
         {"orderId": "C", "priority": 3, "arrivalTime": 0, "processingTime": 2, "deadline": 12, "description": "Phụ kiện cáp sạc", "channel": "TikTok Shop"},
-        {"orderId": "D", "priority": 4, "arrivalTime": 0, "processingTime": 5, "deadline": 6, "description": "Mỹ phẩm hạn gấp", "channel": "Lazada Instant"}
+        {"orderId": "D", "priority": 2, "arrivalTime": 0, "processingTime": 5, "deadline": 6, "description": "Mỹ phẩm hạn gấp", "channel": "Lazada Instant"}
       ],
       "bruteForceStaticReference": {
         "permutationsChecked": 24,
@@ -27,10 +27,10 @@
           "onTimeRatePct": 50.0,
           "makespan": 17,
           "rows": [
-            {"sequence": 1, "orderId": "B", "priority": 5, "arrivalTime": 0, "processingTime": 4, "startTime": 0, "finishTime": 4, "waitingTime": 0, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 2, "orderId": "D", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 4, "finishTime": 9, "waitingTime": 4, "deadline": 6, "lateness": 3, "isLate": true, "statusText": "Trễ"},
+            {"sequence": 1, "orderId": "B", "priority": 1, "arrivalTime": 0, "processingTime": 4, "startTime": 0, "finishTime": 4, "waitingTime": 0, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 2, "orderId": "D", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 4, "finishTime": 9, "waitingTime": 4, "deadline": 6, "lateness": 3, "isLate": true, "statusText": "Trễ"},
             {"sequence": 3, "orderId": "C", "priority": 3, "arrivalTime": 0, "processingTime": 2, "startTime": 9, "finishTime": 11, "waitingTime": 9, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 4, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 4, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
           ]
         },
         "FIFO": {
@@ -45,10 +45,10 @@
           "onTimeRatePct": 75.0,
           "makespan": 17,
           "rows": [
-            {"sequence": 1, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 2, "orderId": "B", "priority": 5, "arrivalTime": 0, "processingTime": 4, "startTime": 6, "finishTime": 10, "waitingTime": 6, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 1, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 2, "orderId": "B", "priority": 1, "arrivalTime": 0, "processingTime": 4, "startTime": 6, "finishTime": 10, "waitingTime": 6, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
             {"sequence": 3, "orderId": "C", "priority": 3, "arrivalTime": 0, "processingTime": 2, "startTime": 10, "finishTime": 12, "waitingTime": 10, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 4, "orderId": "D", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 12, "finishTime": 17, "waitingTime": 12, "deadline": 6, "lateness": 11, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 4, "orderId": "D", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 12, "finishTime": 17, "waitingTime": 12, "deadline": 6, "lateness": 11, "isLate": true, "statusText": "Trễ"}
           ]
         },
         "SJF": {
@@ -64,9 +64,9 @@
           "makespan": 17,
           "rows": [
             {"sequence": 1, "orderId": "C", "priority": 3, "arrivalTime": 0, "processingTime": 2, "startTime": 0, "finishTime": 2, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 2, "orderId": "B", "priority": 5, "arrivalTime": 0, "processingTime": 4, "startTime": 2, "finishTime": 6, "waitingTime": 2, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 3, "orderId": "D", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 6, "finishTime": 11, "waitingTime": 6, "deadline": 6, "lateness": 5, "isLate": true, "statusText": "Trễ"},
-            {"sequence": 4, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 2, "orderId": "B", "priority": 1, "arrivalTime": 0, "processingTime": 4, "startTime": 2, "finishTime": 6, "waitingTime": 2, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 3, "orderId": "D", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 6, "finishTime": 11, "waitingTime": 6, "deadline": 6, "lateness": 5, "isLate": true, "statusText": "Trễ"},
+            {"sequence": 4, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
           ]
         },
         "EDF": {
@@ -81,23 +81,23 @@
           "onTimeRatePct": 75.0,
           "makespan": 17,
           "rows": [
-            {"sequence": 1, "orderId": "D", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 6, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 2, "orderId": "B", "priority": 5, "arrivalTime": 0, "processingTime": 4, "startTime": 5, "finishTime": 9, "waitingTime": 5, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 1, "orderId": "D", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 6, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 2, "orderId": "B", "priority": 1, "arrivalTime": 0, "processingTime": 4, "startTime": 5, "finishTime": 9, "waitingTime": 5, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
             {"sequence": 3, "orderId": "C", "priority": 3, "arrivalTime": 0, "processingTime": 2, "startTime": 9, "finishTime": 11, "waitingTime": 9, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 4, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 4, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
           ]
         }
       }
     },
     "dynamic_5_orders": {
       "suggestedPath": "data/02_dynamic_5_orders.csv",
-      "csvText": "OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel\nA,2,0,5,12,Đơn thường mở ca,Standard\nB,3,1,2,12,Đơn phụ kiện đến lúc bàn bận,TikTok Shop\nC,5,2,4,9,Đơn VIP đến lúc bàn bận,Shopee Express\nE,4,15,2,18,Đơn chiều cùng mức ưu tiên,Web VIP\nD,4,15,4,20,Đơn chiều cùng mức ưu tiên,Lazada Instant",
+      "csvText": "OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel\nA,4,0,5,12,Đơn thường mở ca,Standard\nB,3,1,2,12,Đơn phụ kiện đến lúc bàn bận,TikTok Shop\nC,1,2,4,9,Đơn VIP đến lúc bàn bận,Shopee Express\nE,2,15,2,18,Đơn chiều cùng mức ưu tiên,Web VIP\nD,2,15,4,20,Đơn chiều cùng mức ưu tiên,Lazada Instant",
       "orders": [
-        {"orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 5, "deadline": 12, "description": "Đơn thường mở ca", "channel": "Standard"},
+        {"orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "deadline": 12, "description": "Đơn thường mở ca", "channel": "Standard"},
         {"orderId": "B", "priority": 3, "arrivalTime": 1, "processingTime": 2, "deadline": 12, "description": "Đơn phụ kiện đến lúc bàn bận", "channel": "TikTok Shop"},
-        {"orderId": "C", "priority": 5, "arrivalTime": 2, "processingTime": 4, "deadline": 9, "description": "Đơn VIP đến lúc bàn bận", "channel": "Shopee Express"},
-        {"orderId": "E", "priority": 4, "arrivalTime": 15, "processingTime": 2, "deadline": 18, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Web VIP"},
-        {"orderId": "D", "priority": 4, "arrivalTime": 15, "processingTime": 4, "deadline": 20, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Lazada Instant"}
+        {"orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "deadline": 9, "description": "Đơn VIP đến lúc bàn bận", "channel": "Shopee Express"},
+        {"orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "deadline": 18, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Web VIP"},
+        {"orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "deadline": 20, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Lazada Instant"}
       ],
       "expectedByStrategy": {
         "Priority": {
@@ -114,11 +114,11 @@
           "onTimeRatePct": 80.0,
           "makespan": 21,
           "rows": [
-            {"sequence": 1, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 2, "orderId": "C", "priority": 5, "arrivalTime": 2, "processingTime": 4, "startTime": 5, "finishTime": 9, "waitingTime": 3, "deadline": 9, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 1, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 2, "orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "startTime": 5, "finishTime": 9, "waitingTime": 3, "deadline": 9, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
             {"sequence": 3, "orderId": "B", "priority": 3, "arrivalTime": 1, "processingTime": 2, "startTime": 9, "finishTime": 11, "waitingTime": 8, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 4, "orderId": "D", "priority": 4, "arrivalTime": 15, "processingTime": 4, "startTime": 15, "finishTime": 19, "waitingTime": 0, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 5, "orderId": "E", "priority": 4, "arrivalTime": 15, "processingTime": 2, "startTime": 19, "finishTime": 21, "waitingTime": 4, "deadline": 18, "lateness": 3, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 4, "orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "startTime": 15, "finishTime": 19, "waitingTime": 0, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 5, "orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "startTime": 19, "finishTime": 21, "waitingTime": 4, "deadline": 18, "lateness": 3, "isLate": true, "statusText": "Trễ"}
           ]
         },
         "FIFO": {
@@ -135,11 +135,11 @@
           "onTimeRatePct": 60.0,
           "makespan": 21,
           "rows": [
-            {"sequence": 1, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 1, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
             {"sequence": 2, "orderId": "B", "priority": 3, "arrivalTime": 1, "processingTime": 2, "startTime": 5, "finishTime": 7, "waitingTime": 4, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 3, "orderId": "C", "priority": 5, "arrivalTime": 2, "processingTime": 4, "startTime": 7, "finishTime": 11, "waitingTime": 5, "deadline": 9, "lateness": 2, "isLate": true, "statusText": "Trễ"},
-            {"sequence": 4, "orderId": "D", "priority": 4, "arrivalTime": 15, "processingTime": 4, "startTime": 15, "finishTime": 19, "waitingTime": 0, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 5, "orderId": "E", "priority": 4, "arrivalTime": 15, "processingTime": 2, "startTime": 19, "finishTime": 21, "waitingTime": 4, "deadline": 18, "lateness": 3, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 3, "orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "startTime": 7, "finishTime": 11, "waitingTime": 5, "deadline": 9, "lateness": 2, "isLate": true, "statusText": "Trễ"},
+            {"sequence": 4, "orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "startTime": 15, "finishTime": 19, "waitingTime": 0, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 5, "orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "startTime": 19, "finishTime": 21, "waitingTime": 4, "deadline": 18, "lateness": 3, "isLate": true, "statusText": "Trễ"}
           ]
         },
         "SJF": {
@@ -156,11 +156,11 @@
           "onTimeRatePct": 60.0,
           "makespan": 21,
           "rows": [
-            {"sequence": 1, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 1, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
             {"sequence": 2, "orderId": "B", "priority": 3, "arrivalTime": 1, "processingTime": 2, "startTime": 5, "finishTime": 7, "waitingTime": 4, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 3, "orderId": "C", "priority": 5, "arrivalTime": 2, "processingTime": 4, "startTime": 7, "finishTime": 11, "waitingTime": 5, "deadline": 9, "lateness": 2, "isLate": true, "statusText": "Trễ"},
-            {"sequence": 4, "orderId": "E", "priority": 4, "arrivalTime": 15, "processingTime": 2, "startTime": 15, "finishTime": 17, "waitingTime": 0, "deadline": 18, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 5, "orderId": "D", "priority": 4, "arrivalTime": 15, "processingTime": 4, "startTime": 17, "finishTime": 21, "waitingTime": 2, "deadline": 20, "lateness": 1, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 3, "orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "startTime": 7, "finishTime": 11, "waitingTime": 5, "deadline": 9, "lateness": 2, "isLate": true, "statusText": "Trễ"},
+            {"sequence": 4, "orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "startTime": 15, "finishTime": 17, "waitingTime": 0, "deadline": 18, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 5, "orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "startTime": 17, "finishTime": 21, "waitingTime": 2, "deadline": 20, "lateness": 1, "isLate": true, "statusText": "Trễ"}
           ]
         },
         "EDF": {
@@ -177,11 +177,11 @@
           "onTimeRatePct": 80.0,
           "makespan": 21,
           "rows": [
-            {"sequence": 1, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 2, "orderId": "C", "priority": 5, "arrivalTime": 2, "processingTime": 4, "startTime": 5, "finishTime": 9, "waitingTime": 3, "deadline": 9, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 1, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "startTime": 0, "finishTime": 5, "waitingTime": 0, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 2, "orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "startTime": 5, "finishTime": 9, "waitingTime": 3, "deadline": 9, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
             {"sequence": 3, "orderId": "B", "priority": 3, "arrivalTime": 1, "processingTime": 2, "startTime": 9, "finishTime": 11, "waitingTime": 8, "deadline": 12, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 4, "orderId": "E", "priority": 4, "arrivalTime": 15, "processingTime": 2, "startTime": 15, "finishTime": 17, "waitingTime": 0, "deadline": 18, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-            {"sequence": 5, "orderId": "D", "priority": 4, "arrivalTime": 15, "processingTime": 4, "startTime": 17, "finishTime": 21, "waitingTime": 2, "deadline": 20, "lateness": 1, "isLate": true, "statusText": "Trễ"}
+            {"sequence": 4, "orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "startTime": 15, "finishTime": 17, "waitingTime": 0, "deadline": 18, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+            {"sequence": 5, "orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "startTime": 17, "finishTime": 21, "waitingTime": 2, "deadline": 20, "lateness": 1, "isLate": true, "statusText": "Trễ"}
           ]
         }
       }
@@ -228,9 +228,9 @@
     },
     "KT08": {
       "orders": [
-        {"orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 6, "deadline": 20, "description": "", "channel": ""},
-        {"orderId": "C", "priority": 4, "arrivalTime": 1, "processingTime": 3, "deadline": 20, "description": "", "channel": ""},
-        {"orderId": "B", "priority": 4, "arrivalTime": 2, "processingTime": 3, "deadline": 20, "description": "", "channel": ""}
+        {"orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 6, "deadline": 20, "description": "", "channel": ""},
+        {"orderId": "C", "priority": 2, "arrivalTime": 1, "processingTime": 3, "deadline": 20, "description": "", "channel": ""},
+        {"orderId": "B", "priority": 2, "arrivalTime": 2, "processingTime": 3, "deadline": 20, "description": "", "channel": ""}
       ],
       "Priority": {
         "strategy": "Priority",
@@ -244,17 +244,17 @@
         "onTimeRatePct": 100.0,
         "makespan": 12,
         "rows": [
-          {"sequence": 1, "orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 2, "orderId": "C", "priority": 4, "arrivalTime": 1, "processingTime": 3, "startTime": 6, "finishTime": 9, "waitingTime": 5, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 3, "orderId": "B", "priority": 4, "arrivalTime": 2, "processingTime": 3, "startTime": 9, "finishTime": 12, "waitingTime": 7, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
+          {"sequence": 1, "orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 2, "orderId": "C", "priority": 2, "arrivalTime": 1, "processingTime": 3, "startTime": 6, "finishTime": 9, "waitingTime": 5, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 3, "orderId": "B", "priority": 2, "arrivalTime": 2, "processingTime": 3, "startTime": 9, "finishTime": 12, "waitingTime": 7, "deadline": 20, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
         ]
       }
     },
     "KT09": {
       "orders": [
-        {"orderId": "C", "priority": 4, "arrivalTime": 0, "processingTime": 3, "deadline": 15, "description": "", "channel": ""},
-        {"orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 3, "deadline": 15, "description": "", "channel": ""},
-        {"orderId": "B", "priority": 4, "arrivalTime": 0, "processingTime": 3, "deadline": 15, "description": "", "channel": ""}
+        {"orderId": "C", "priority": 2, "arrivalTime": 0, "processingTime": 3, "deadline": 15, "description": "", "channel": ""},
+        {"orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 3, "deadline": 15, "description": "", "channel": ""},
+        {"orderId": "B", "priority": 2, "arrivalTime": 0, "processingTime": 3, "deadline": 15, "description": "", "channel": ""}
       ],
       "Priority": {
         "strategy": "Priority",
@@ -268,15 +268,15 @@
         "onTimeRatePct": 100.0,
         "makespan": 9,
         "rows": [
-          {"sequence": 1, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 3, "startTime": 0, "finishTime": 3, "waitingTime": 0, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 2, "orderId": "B", "priority": 4, "arrivalTime": 0, "processingTime": 3, "startTime": 3, "finishTime": 6, "waitingTime": 3, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 3, "orderId": "C", "priority": 4, "arrivalTime": 0, "processingTime": 3, "startTime": 6, "finishTime": 9, "waitingTime": 6, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
+          {"sequence": 1, "orderId": "A", "priority": 2, "arrivalTime": 0, "processingTime": 3, "startTime": 0, "finishTime": 3, "waitingTime": 0, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 2, "orderId": "B", "priority": 2, "arrivalTime": 0, "processingTime": 3, "startTime": 3, "finishTime": 6, "waitingTime": 3, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 3, "orderId": "C", "priority": 2, "arrivalTime": 0, "processingTime": 3, "startTime": 6, "finishTime": 9, "waitingTime": 6, "deadline": 15, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
         ]
       }
     },
     "KT10": {
       "orders": [
-        {"orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 4, "deadline": 4, "description": "", "channel": ""},
+        {"orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 4, "deadline": 4, "description": "", "channel": ""},
         {"orderId": "B", "priority": 3, "arrivalTime": 0, "processingTime": 5, "deadline": 9, "description": "", "channel": ""}
       ],
       "Priority": {
@@ -291,14 +291,14 @@
         "onTimeRatePct": 100.0,
         "makespan": 9,
         "rows": [
-          {"sequence": 1, "orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 4, "startTime": 0, "finishTime": 4, "waitingTime": 0, "deadline": 4, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 1, "orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 4, "startTime": 0, "finishTime": 4, "waitingTime": 0, "deadline": 4, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
           {"sequence": 2, "orderId": "B", "priority": 3, "arrivalTime": 0, "processingTime": 5, "startTime": 4, "finishTime": 9, "waitingTime": 4, "deadline": 9, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
         ]
       }
     },
     "KT11": {
       "orders": [
-        {"orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 6, "deadline": 4, "description": "", "channel": ""},
+        {"orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 6, "deadline": 4, "description": "", "channel": ""},
         {"orderId": "B", "priority": 3, "arrivalTime": 0, "processingTime": 5, "deadline": 6, "description": "", "channel": ""}
       ],
       "Priority": {
@@ -313,7 +313,7 @@
         "onTimeRatePct": 0.0,
         "makespan": 11,
         "rows": [
-          {"sequence": 1, "orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 4, "lateness": 2, "isLate": true, "statusText": "Trễ"},
+          {"sequence": 1, "orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 4, "lateness": 2, "isLate": true, "statusText": "Trễ"},
           {"sequence": 2, "orderId": "B", "priority": 3, "arrivalTime": 0, "processingTime": 5, "startTime": 6, "finishTime": 11, "waitingTime": 6, "deadline": 6, "lateness": 5, "isLate": true, "statusText": "Trễ"}
         ]
       },
@@ -329,7 +329,7 @@
         "onTimeRatePct": 0.0,
         "makespan": 11,
         "rows": [
-          {"sequence": 1, "orderId": "A", "priority": 5, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 4, "lateness": 2, "isLate": true, "statusText": "Trễ"},
+          {"sequence": 1, "orderId": "A", "priority": 1, "arrivalTime": 0, "processingTime": 6, "startTime": 0, "finishTime": 6, "waitingTime": 0, "deadline": 4, "lateness": 2, "isLate": true, "statusText": "Trễ"},
           {"sequence": 2, "orderId": "B", "priority": 3, "arrivalTime": 0, "processingTime": 5, "startTime": 6, "finishTime": 11, "waitingTime": 6, "deadline": 6, "lateness": 5, "isLate": true, "statusText": "Trễ"}
         ]
       }
@@ -337,7 +337,7 @@
     "KT12": {
       "orders": [
         {"orderId": "A", "priority": 3, "arrivalTime": 0, "processingTime": 4, "deadline": 10, "description": "", "channel": ""},
-        {"orderId": "B", "priority": 5, "arrivalTime": 12, "processingTime": 3, "deadline": 18, "description": "", "channel": ""}
+        {"orderId": "B", "priority": 1, "arrivalTime": 12, "processingTime": 3, "deadline": 18, "description": "", "channel": ""}
       ],
       "Priority": {
         "strategy": "Priority",
@@ -354,7 +354,7 @@
         "makespan": 15,
         "rows": [
           {"sequence": 1, "orderId": "A", "priority": 3, "arrivalTime": 0, "processingTime": 4, "startTime": 0, "finishTime": 4, "waitingTime": 0, "deadline": 10, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 2, "orderId": "B", "priority": 5, "arrivalTime": 12, "processingTime": 3, "startTime": 12, "finishTime": 15, "waitingTime": 0, "deadline": 18, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
+          {"sequence": 2, "orderId": "B", "priority": 1, "arrivalTime": 12, "processingTime": 3, "startTime": 12, "finishTime": 15, "waitingTime": 0, "deadline": 18, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
         ]
       }
     }
@@ -404,16 +404,16 @@
     },
     "reverse_key_10_orders_root_siftup_4level_heap": {
       "orders": [
-        {"orderId": "R0", "priority": 1, "arrivalTime": 0, "processingTime": 10, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R1", "priority": 1, "arrivalTime": 1, "processingTime": 10, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R2", "priority": 1, "arrivalTime": 2, "processingTime": 9, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R3", "priority": 2, "arrivalTime": 3, "processingTime": 8, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R4", "priority": 2, "arrivalTime": 4, "processingTime": 7, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R0", "priority": 5, "arrivalTime": 0, "processingTime": 10, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R1", "priority": 5, "arrivalTime": 1, "processingTime": 10, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R2", "priority": 5, "arrivalTime": 2, "processingTime": 9, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R3", "priority": 4, "arrivalTime": 3, "processingTime": 8, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R4", "priority": 4, "arrivalTime": 4, "processingTime": 7, "deadline": 80, "description": "", "channel": ""},
         {"orderId": "R5", "priority": 3, "arrivalTime": 5, "processingTime": 6, "deadline": 80, "description": "", "channel": ""},
         {"orderId": "R6", "priority": 3, "arrivalTime": 6, "processingTime": 5, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R7", "priority": 4, "arrivalTime": 7, "processingTime": 4, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R8", "priority": 4, "arrivalTime": 8, "processingTime": 3, "deadline": 80, "description": "", "channel": ""},
-        {"orderId": "R9", "priority": 5, "arrivalTime": 9, "processingTime": 2, "deadline": 80, "description": "", "channel": ""}
+        {"orderId": "R7", "priority": 2, "arrivalTime": 7, "processingTime": 4, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R8", "priority": 2, "arrivalTime": 8, "processingTime": 3, "deadline": 80, "description": "", "channel": ""},
+        {"orderId": "R9", "priority": 1, "arrivalTime": 9, "processingTime": 2, "deadline": 80, "description": "", "channel": ""}
       ],
       "SJF": {
         "strategy": "SJF",
@@ -427,16 +427,16 @@
         "onTimeRatePct": 100.0,
         "makespan": 64,
         "rows": [
-          {"sequence": 1, "orderId": "R0", "priority": 1, "arrivalTime": 0, "processingTime": 10, "startTime": 0, "finishTime": 10, "waitingTime": 0, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 2, "orderId": "R9", "priority": 5, "arrivalTime": 9, "processingTime": 2, "startTime": 10, "finishTime": 12, "waitingTime": 1, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 3, "orderId": "R8", "priority": 4, "arrivalTime": 8, "processingTime": 3, "startTime": 12, "finishTime": 15, "waitingTime": 4, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 4, "orderId": "R7", "priority": 4, "arrivalTime": 7, "processingTime": 4, "startTime": 15, "finishTime": 19, "waitingTime": 8, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 1, "orderId": "R0", "priority": 5, "arrivalTime": 0, "processingTime": 10, "startTime": 0, "finishTime": 10, "waitingTime": 0, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 2, "orderId": "R9", "priority": 1, "arrivalTime": 9, "processingTime": 2, "startTime": 10, "finishTime": 12, "waitingTime": 1, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 3, "orderId": "R8", "priority": 2, "arrivalTime": 8, "processingTime": 3, "startTime": 12, "finishTime": 15, "waitingTime": 4, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 4, "orderId": "R7", "priority": 2, "arrivalTime": 7, "processingTime": 4, "startTime": 15, "finishTime": 19, "waitingTime": 8, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
           {"sequence": 5, "orderId": "R6", "priority": 3, "arrivalTime": 6, "processingTime": 5, "startTime": 19, "finishTime": 24, "waitingTime": 13, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
           {"sequence": 6, "orderId": "R5", "priority": 3, "arrivalTime": 5, "processingTime": 6, "startTime": 24, "finishTime": 30, "waitingTime": 19, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 7, "orderId": "R4", "priority": 2, "arrivalTime": 4, "processingTime": 7, "startTime": 30, "finishTime": 37, "waitingTime": 26, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 8, "orderId": "R3", "priority": 2, "arrivalTime": 3, "processingTime": 8, "startTime": 37, "finishTime": 45, "waitingTime": 34, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 9, "orderId": "R2", "priority": 1, "arrivalTime": 2, "processingTime": 9, "startTime": 45, "finishTime": 54, "waitingTime": 43, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 10, "orderId": "R1", "priority": 1, "arrivalTime": 1, "processingTime": 10, "startTime": 54, "finishTime": 64, "waitingTime": 53, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
+          {"sequence": 7, "orderId": "R4", "priority": 4, "arrivalTime": 4, "processingTime": 7, "startTime": 30, "finishTime": 37, "waitingTime": 26, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 8, "orderId": "R3", "priority": 4, "arrivalTime": 3, "processingTime": 8, "startTime": 37, "finishTime": 45, "waitingTime": 34, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 9, "orderId": "R2", "priority": 5, "arrivalTime": 2, "processingTime": 9, "startTime": 45, "finishTime": 54, "waitingTime": 43, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 10, "orderId": "R1", "priority": 5, "arrivalTime": 1, "processingTime": 10, "startTime": 54, "finishTime": 64, "waitingTime": 53, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
         ]
       },
       "Priority": {
@@ -451,16 +451,16 @@
         "onTimeRatePct": 100.0,
         "makespan": 64,
         "rows": [
-          {"sequence": 1, "orderId": "R0", "priority": 1, "arrivalTime": 0, "processingTime": 10, "startTime": 0, "finishTime": 10, "waitingTime": 0, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 2, "orderId": "R9", "priority": 5, "arrivalTime": 9, "processingTime": 2, "startTime": 10, "finishTime": 12, "waitingTime": 1, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 3, "orderId": "R7", "priority": 4, "arrivalTime": 7, "processingTime": 4, "startTime": 12, "finishTime": 16, "waitingTime": 5, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 4, "orderId": "R8", "priority": 4, "arrivalTime": 8, "processingTime": 3, "startTime": 16, "finishTime": 19, "waitingTime": 8, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 1, "orderId": "R0", "priority": 5, "arrivalTime": 0, "processingTime": 10, "startTime": 0, "finishTime": 10, "waitingTime": 0, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 2, "orderId": "R9", "priority": 1, "arrivalTime": 9, "processingTime": 2, "startTime": 10, "finishTime": 12, "waitingTime": 1, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 3, "orderId": "R7", "priority": 2, "arrivalTime": 7, "processingTime": 4, "startTime": 12, "finishTime": 16, "waitingTime": 5, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 4, "orderId": "R8", "priority": 2, "arrivalTime": 8, "processingTime": 3, "startTime": 16, "finishTime": 19, "waitingTime": 8, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
           {"sequence": 5, "orderId": "R5", "priority": 3, "arrivalTime": 5, "processingTime": 6, "startTime": 19, "finishTime": 25, "waitingTime": 14, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
           {"sequence": 6, "orderId": "R6", "priority": 3, "arrivalTime": 6, "processingTime": 5, "startTime": 25, "finishTime": 30, "waitingTime": 19, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 7, "orderId": "R3", "priority": 2, "arrivalTime": 3, "processingTime": 8, "startTime": 30, "finishTime": 38, "waitingTime": 27, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 8, "orderId": "R4", "priority": 2, "arrivalTime": 4, "processingTime": 7, "startTime": 38, "finishTime": 45, "waitingTime": 34, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 9, "orderId": "R1", "priority": 1, "arrivalTime": 1, "processingTime": 10, "startTime": 45, "finishTime": 55, "waitingTime": 44, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
-          {"sequence": 10, "orderId": "R2", "priority": 1, "arrivalTime": 2, "processingTime": 9, "startTime": 55, "finishTime": 64, "waitingTime": 53, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
+          {"sequence": 7, "orderId": "R3", "priority": 4, "arrivalTime": 3, "processingTime": 8, "startTime": 30, "finishTime": 38, "waitingTime": 27, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 8, "orderId": "R4", "priority": 4, "arrivalTime": 4, "processingTime": 7, "startTime": 38, "finishTime": 45, "waitingTime": 34, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 9, "orderId": "R1", "priority": 5, "arrivalTime": 1, "processingTime": 10, "startTime": 45, "finishTime": 55, "waitingTime": 44, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"},
+          {"sequence": 10, "orderId": "R2", "priority": 5, "arrivalTime": 2, "processingTime": 9, "startTime": 55, "finishTime": 64, "waitingTime": 53, "deadline": 80, "lateness": 0, "isLate": false, "statusText": "Đúng hạn"}
         ]
       }
     }

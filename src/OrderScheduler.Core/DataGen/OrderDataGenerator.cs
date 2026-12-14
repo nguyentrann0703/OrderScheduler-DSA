@@ -18,7 +18,7 @@ public static class OrderDataGenerator
         for (int i = 0; i < count; i++)
         {
             int arrival = staticBatch ? 0 : rng.Next(0, checked(maxArrival + 1));
-            int priority = rng.Next(1, 6), processing = rng.Next(1, 13);
+            int priority = 6 - rng.Next(1, 6), processing = rng.Next(1, 13);
             orders.Add(new Order($"FS{i + 1:D4}", priority, arrival, processing, arrival + processing + rng.Next(2, 25),
                 Descriptions[rng.Next(Descriptions.Length)], Channels[rng.Next(Channels.Length)]));
         }

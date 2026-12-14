@@ -22,9 +22,9 @@ public sealed class SchedulerCorrectnessTests
         return new List<Order>
         {
             new("A", 3, 0, 6, 8, "Đơn A", "Shopee"),
-            new("B", 5, 0, 2, 4, "Đơn B", "Shopee Express"),
-            new("C", 1, 0, 8, 20, "Đơn C", "Standard"),
-            new("D", 4, 0, 3, 9, "Đơn D", "Lazada Instant")
+            new("B", 1, 0, 2, 4, "Đơn B", "Shopee Express"),
+            new("C", 5, 0, 8, 20, "Đơn C", "Standard"),
+            new("D", 2, 0, 3, 9, "Đơn D", "Lazada Instant")
         };
     }
 
@@ -113,7 +113,7 @@ public sealed class SchedulerCorrectnessTests
             // Sinh các lô đơn đầu ca với hạn chót vừa phải để có cả đúng hạn lẫn trễ hạn
             for (int j = 0; j < n; j++)
             {
-                int priority = rng.Next(1, 6);
+                int priority = 6 - rng.Next(1, 6);
                 int proc = rng.Next(2, 10);
                 int deadline = proc + rng.Next(1, n * 4);
                 orders.Add(new Order($"BF{j + 1}", priority, 0, proc, deadline));

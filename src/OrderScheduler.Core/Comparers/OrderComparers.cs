@@ -21,10 +21,10 @@ public static class OrderComparers
 
     public static int Fifo(Order a, Order b) => CompareTieBreaker(a, b);
 
-    // Đảo dấu b vs a vì Priority = 5 cao nhất nhưng MinHeap chọn phần tử nhỏ nhất
+    // Priority = 1 là cao nhất (5 là thấp nhất), cùng chiều tăng dần với MinHeap
     public static int HighestPriorityFirst(Order a, Order b)
     {
-        int cmp = b.Priority.CompareTo(a.Priority);
+        int cmp = a.Priority.CompareTo(b.Priority);
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
     }
 
