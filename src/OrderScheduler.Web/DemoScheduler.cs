@@ -1,0 +1,37 @@
+using OrderScheduler.Core.Comparers;
+using OrderScheduler.Core.IO;
+using OrderScheduler.Core.Models;
+using OrderScheduler.Core.Schedulers;
+
+namespace OrderScheduler.Web;
+
+public sealed record DemoRun(IReadOnlyList<Order> Orders, ScheduleResult Result);
+
+public sealed class DemoScheduler
+{
+    public DemoRun Run(string dataset, string strategy, string method)
+    {
+        string file = dataset switch
+        {
+            "dynamic" => "02_dynamic_5_orders.csv",
+            "static" => "01_standard_4_orders.csv",
+            _ => throw new ArgumentException("Bộ dữ liệu không hợp lệ.")
+        };
+        var selected = strategy switch
+        {
+            "fifo" => SchedulingStrategy.Fifo,
+            "priority" => SchedulingStrategy.HighestPriorityFirst,
+            "spt" => SchedulingStrategy.ShortestProcessingTime,
+            "edd" => SchedulingStrategy.EarliestDueDate,
+            _ => throw new ArgumentException("Chiến lược không hợp lệ.")
+        };
+        IScheduler scheduler = method switch
+        {
+            "heap" => new HeapScheduler(selected),
+            "linear" => new LinearScanScheduler(selected),
+            _ => throw new ArgumentException("Cách cài đặt không hợp lệ.")
+        };
+        var orders = CsvOrderLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "data", file));
+        return new DemoRun(orders, scheduler.Schedule(orders));
+    }
+}

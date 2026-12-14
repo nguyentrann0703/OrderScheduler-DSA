@@ -31,6 +31,18 @@ Cờ `--csv <path> <fifo|priority|spt|edd> <heap|linear|compare>` vẫn nhận `
 
 Kiểm thử giữ các ca validation, BOM và roundtrip, heap với PriorityQueue, đáp án độc lập của tám lịch, ca biên, phá hòa, hoán vị và không chồng lấn, 1.000 đơn, parity ngẫu nhiên, CLI và vét cạn. Vét cạn chỉ nằm trong dự án Tests, dùng đối chứng SPT và EDD với lô tĩnh tối đa tám đơn.
 
+## Web demo local
+
+Chạy từ thư mục gốc repository với .NET 10:
+
+```bash
+dotnet run --project src/OrderScheduler.Web -c Release --no-launch-profile --urls http://127.0.0.1:5180
+```
+
+Mở `http://127.0.0.1:5180`. Chọn bộ mẫu, chiến lược, cách cài đặt rồi nhấn **Chạy lập lịch**. Mặc định: 5 đơn động, Priority, Binary Heap; lịch A → C → B → D → E, bàn rảnh 11–15 phút. Timeline, lịch và bốn chỉ số lấy trực tiếp từ `OrderScheduler.Core`; thời gian tính bằng phút. Tab để chuyển điều khiển, Enter để chạy; trên màn hình hẹp, bảng và timeline có thể cuộn ngang bằng phím mũi tên khi được focus.
+
+Demo chỉ sử dụng hai CSV có sẵn, được copy vào output khi build. Không có nhập dữ liệu tùy ý, tài khoản hoặc lưu kết quả. Mỗi lần chạy tải lại trang; không cần Node.js, thư viện frontend hay kết nối Internet.
+
 ## Đo mới
 
 ```bash
