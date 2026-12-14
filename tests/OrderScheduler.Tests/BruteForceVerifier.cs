@@ -7,7 +7,7 @@ internal sealed record BruteForceOptimalResult(
     double OptimalAverageWaitingTime,
     int OptimalMaxLateness);
 
-// Vét cạn n! hoán vị (n <= 8, ArrivalTime == 0) để đối chứng nghiệm tối ưu của SJF và EDF
+// Vét cạn n! hoán vị (n <= 8, ArrivalTime == 0) để đối chứng nghiệm tối ưu của SPT và EDD
 internal static class BruteForceVerifier
 {
     public const int MaxSupportedOrders = 8;

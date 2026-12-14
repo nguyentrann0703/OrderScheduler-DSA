@@ -47,9 +47,15 @@ public sealed class CliSmokeTests
         try
         {
             File.Copy(Path.Combine(DatasetFilesTests.GetDataDirectory(), "02_dynamic_5_orders.csv"), csv);
-            foreach (string strategy in new[] { "fifo", "priority", "sjf", "edf" })
+            foreach (string strategy in new[] { "fifo", "priority", "spt", "edd" })
                 foreach (string method in new[] { "heap", "linear", "compare" })
-                    Assert.Equal(0, Run("", "--csv", csv, strategy, method).Code);
+                {
+                    var result = Run("", "--csv", csv, strategy, method);
+                    Assert.Equal(0, result.Code);
+                    string? alias = strategy switch { "spt" => "sjf", "edd" => "edf", _ => null };
+                    if (alias is not null)
+                        Assert.Equal(result, Run("", "--csv", csv, alias, method));
+                }
             File.WriteAllText(csv, CsvOrderLoader.ExpectedHeader + "\nA,9,0,2,5,Đơn A,Kênh");
             var invalid = Run("", "--csv", csv, "priority", "compare");
             Assert.Equal(1, invalid.Code);

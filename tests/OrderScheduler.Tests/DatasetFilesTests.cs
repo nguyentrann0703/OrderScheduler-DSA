@@ -50,7 +50,7 @@ public sealed class DatasetFilesTests
                 foreach (var row in priority.ScheduledOrders) { if (row.StartTime > prev) jumps++; prev = row.FinishTime; }
                 Assert.True(jumps >= (name.StartsWith("07_") ? 2 : 1));
             }
-            if (name.StartsWith("08_")) Assert.Equal(orders.Count, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(orders).LateCount);
+            if (name.StartsWith("08_")) Assert.Equal(orders.Count, new HeapScheduler(SchedulingStrategy.EarliestDueDate).Schedule(orders).LateCount);
             if (name.StartsWith("11_")) Assert.Equal(20, orders.Count);
         }
     }

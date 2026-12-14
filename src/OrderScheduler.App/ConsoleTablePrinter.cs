@@ -66,9 +66,9 @@ internal static class ConsoleTablePrinter
                 return "Đến trước làm trước";
             case "Priority":
                 return "Ưu tiên cao trước";
-            case "SJF":
+            case "SPT":
                 return "Xử lý ngắn trước";
-            case "EDF":
+            case "EDD":
                 return "Hạn sớm trước";
             default:
                 return name;

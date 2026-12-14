@@ -42,7 +42,7 @@ internal static class Program
             "  --demo-edge                 Tên gọi cũ của --demo-dynamic\n" +
             "  --compare <csv>             So sánh bốn chiến lược\n" +
             "  --csv <csv> <chiến lược> <cách giải>\n" +
-            "    Chiến lược: fifo | priority | sjf | edf\n" +
+            "    Chiến lược: fifo | priority | spt | edd\n" +
             "    Cách giải: heap | linear | compare\n" +
             "  --benchmark [dir]           Đo thời gian thực thi và xuất CSV + metadata\n" +
             "  --help                      Hướng dẫn, không truyền cờ để mở menu");
@@ -120,13 +120,15 @@ internal static class Program
             case "priority":
                 return SchedulingStrategy.HighestPriorityFirst;
             case "3":
+            case "spt":
             case "sjf":
-                return SchedulingStrategy.ShortestJobFirst;
+                return SchedulingStrategy.ShortestProcessingTime;
             case "4":
+            case "edd":
             case "edf":
-                return SchedulingStrategy.EarliestDeadlineFirst;
+                return SchedulingStrategy.EarliestDueDate;
             default:
-                throw new ArgumentException("Chiến lược phải là fifo, priority, sjf hoặc edf.");
+                throw new ArgumentException("Chiến lược phải là fifo, priority, spt hoặc edd.");
         }
     }
 

@@ -10,7 +10,7 @@ Thư mục `data/` chỉ có hai CSV bảy cột:
 
 Header: `OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel`. Mô tả và kênh không chứa dấu phẩy. Mã phải duy nhất, ưu tiên từ 1 đến 5 (1 là cao nhất, 5 là thấp nhất), thời điểm đến và hạn không âm, xử lý phải dương. File đầu vào có thể có UTF-8 BOM.
 
-Bốn chiến lược là đến trước làm trước (FIFO), ưu tiên cao trước (Priority, giá trị 1 đứng trước 5), xử lý ngắn trước (SJF), hạn sớm trước (EDF). Cả bốn đều chọn phần tử có khóa chính nhỏ hơn trên `MinHeap<Order>`, khi bằng tiêu chí chính thì chọn đến sớm hơn rồi mã theo thứ tự Ordinal. Hai cách giải dùng cùng quy tắc: heap nhị phân tự cài và quét tuyến tính. Khi đối chiếu, chương trình chạy cả hai và kiểm mọi dòng cùng mọi chỉ số.
+Bốn chiến lược là đến trước làm trước (FIFO), ưu tiên cao trước (Priority, giá trị 1 đứng trước 5), xử lý ngắn trước (SPT — Shortest Processing Time), hạn sớm trước (EDD — Earliest Due Date). Cả bốn đều chọn phần tử có khóa chính nhỏ hơn trên `MinHeap<Order>`, khi bằng tiêu chí chính thì chọn đến sớm hơn rồi mã theo thứ tự Ordinal. Hai cách giải dùng cùng quy tắc: heap nhị phân tự cài và quét tuyến tính. Khi đối chiếu, chương trình chạy cả hai và kiểm mọi dòng cùng mọi chỉ số.
 
 ## Build, test và chạy
 
@@ -27,9 +27,9 @@ dotnet run --project src/OrderScheduler.App -c Release -- --help
 
 Menu gồm ví dụ bốn đơn, ví dụ năm đơn, so sánh bốn chiến lược, đọc CSV, đo thời gian và thoát. Hai ví dụ mặc định ưu tiên cao trước, hiển thị một lịch Heap và đối chiếu quét tuyến tính. Mục đọc CSV cho chọn chiến lược và cách giải.
 
-Cờ `--csv <path> <fifo|priority|sjf|edf> <heap|linear|compare>` hỗ trợ đường dẫn có khoảng trắng khi đặt trong dấu nháy. `--demo-edge` là tên gọi cũ của ví dụ năm đơn, tương đương `--demo-dynamic`. Chạy DLL đã build từ thư mục khác vẫn tự tìm hai CSV cạnh cây dự án. EOF kết thúc menu hoặc hủy câu hỏi đang nhập.
+Cờ `--csv <path> <fifo|priority|spt|edd> <heap|linear|compare>` vẫn nhận `sjf` và `edf` làm alias đầu vào tương ứng của `spt` và `edd`, hỗ trợ đường dẫn có khoảng trắng khi đặt trong dấu nháy. `--demo-edge` là tên gọi cũ của ví dụ năm đơn, tương đương `--demo-dynamic`. Chạy DLL đã build từ thư mục khác vẫn tự tìm hai CSV cạnh cây dự án. EOF kết thúc menu hoặc hủy câu hỏi đang nhập.
 
-Kiểm thử giữ các ca validation, BOM và roundtrip, heap với PriorityQueue, đáp án độc lập của tám lịch, ca biên, phá hòa, hoán vị và không chồng lấn, 1.000 đơn, parity ngẫu nhiên, CLI và vét cạn. Vét cạn chỉ nằm trong dự án Tests, dùng đối chứng SJF và EDF với lô tĩnh tối đa tám đơn.
+Kiểm thử giữ các ca validation, BOM và roundtrip, heap với PriorityQueue, đáp án độc lập của tám lịch, ca biên, phá hòa, hoán vị và không chồng lấn, 1.000 đơn, parity ngẫu nhiên, CLI và vét cạn. Vét cạn chỉ nằm trong dự án Tests, dùng đối chứng SPT và EDD với lô tĩnh tối đa tám đơn.
 
 ## Đo mới
 

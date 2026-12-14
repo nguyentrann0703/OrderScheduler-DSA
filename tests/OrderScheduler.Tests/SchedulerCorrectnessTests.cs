@@ -13,8 +13,8 @@ public sealed class SchedulerCorrectnessTests
     {
         SchedulingStrategy.Fifo,
         SchedulingStrategy.HighestPriorityFirst,
-        SchedulingStrategy.ShortestJobFirst,
-        SchedulingStrategy.EarliestDeadlineFirst
+        SchedulingStrategy.ShortestProcessingTime,
+        SchedulingStrategy.EarliestDueDate
     };
 
     private static List<Order> CreateStandard4Orders()
@@ -29,7 +29,7 @@ public sealed class SchedulerCorrectnessTests
     }
 
     [Fact]
-    public void LegacyStandard4Orders_MatchesHandCalculatedMetricsForFifoSjfAndEdf()
+    public void LegacyStandard4Orders_MatchesHandCalculatedMetricsForFifoSptAndEdd()
     {
         List<Order> orders = CreateStandard4Orders();
 
@@ -48,34 +48,34 @@ public sealed class SchedulerCorrectnessTests
             Assert.Equal(19, fifo.ScheduledOrders[^1].FinishTime);
         }
 
-        // SJF: B -> D -> A -> C | avgWait = 4.5, late = 1, maxLate = 3
-        foreach (IScheduler sjfScheduler in new IScheduler[]
+        // SPT: B -> D -> A -> C | avgWait = 4.5, late = 1, maxLate = 3
+        foreach (IScheduler sptScheduler in new IScheduler[]
         {
-            new HeapScheduler(SchedulingStrategy.ShortestJobFirst),
-            new LinearScanScheduler(SchedulingStrategy.ShortestJobFirst)
+            new HeapScheduler(SchedulingStrategy.ShortestProcessingTime),
+            new LinearScanScheduler(SchedulingStrategy.ShortestProcessingTime)
         })
         {
-            ScheduleResult sjf = sjfScheduler.Schedule(orders);
-            Assert.Equal(new[] { "B", "D", "A", "C" }, ExtractOrderIds(sjf));
-            Assert.Equal(4.5, sjf.AverageWaitingTime, 6);
-            Assert.Equal(1, sjf.LateCount);
-            Assert.Equal(3, sjf.MaxLateness);
-            Assert.Equal(19, sjf.ScheduledOrders[^1].FinishTime);
+            ScheduleResult spt = sptScheduler.Schedule(orders);
+            Assert.Equal(new[] { "B", "D", "A", "C" }, ExtractOrderIds(spt));
+            Assert.Equal(4.5, spt.AverageWaitingTime, 6);
+            Assert.Equal(1, spt.LateCount);
+            Assert.Equal(3, spt.MaxLateness);
+            Assert.Equal(19, spt.ScheduledOrders[^1].FinishTime);
         }
 
-        // EDF: B -> A -> D -> C | avgWait = 5.25, late = 1, maxLate = 2
-        foreach (IScheduler edfScheduler in new IScheduler[]
+        // EDD: B -> A -> D -> C | avgWait = 5.25, late = 1, maxLate = 2
+        foreach (IScheduler eddScheduler in new IScheduler[]
         {
-            new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst),
-            new LinearScanScheduler(SchedulingStrategy.EarliestDeadlineFirst)
+            new HeapScheduler(SchedulingStrategy.EarliestDueDate),
+            new LinearScanScheduler(SchedulingStrategy.EarliestDueDate)
         })
         {
-            ScheduleResult edf = edfScheduler.Schedule(orders);
-            Assert.Equal(new[] { "B", "A", "D", "C" }, ExtractOrderIds(edf));
-            Assert.Equal(5.25, edf.AverageWaitingTime, 6);
-            Assert.Equal(1, edf.LateCount);
-            Assert.Equal(2, edf.MaxLateness);
-            Assert.Equal(19, edf.ScheduledOrders[^1].FinishTime);
+            ScheduleResult edd = eddScheduler.Schedule(orders);
+            Assert.Equal(new[] { "B", "A", "D", "C" }, ExtractOrderIds(edd));
+            Assert.Equal(5.25, edd.AverageWaitingTime, 6);
+            Assert.Equal(1, edd.LateCount);
+            Assert.Equal(2, edd.MaxLateness);
+            Assert.Equal(19, edd.ScheduledOrders[^1].FinishTime);
         }
     }
 
@@ -99,10 +99,10 @@ public sealed class SchedulerCorrectnessTests
     }
 
     [Fact]
-    public void BruteForceVerification_On30RandomStaticBatches_ConfirmsOptimalityOfSjfAndEdf()
+    public void BruteForceVerification_On30RandomStaticBatches_ConfirmsOptimalityOfSptAndEdd()
     {
-        var sjfScheduler = new HeapScheduler(SchedulingStrategy.ShortestJobFirst);
-        var edfScheduler = new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst);
+        var sptScheduler = new HeapScheduler(SchedulingStrategy.ShortestProcessingTime);
+        var eddScheduler = new HeapScheduler(SchedulingStrategy.EarliestDueDate);
 
         for (int i = 0; i < 30; i++)
         {
@@ -120,11 +120,11 @@ public sealed class SchedulerCorrectnessTests
             }
 
             BruteForceOptimalResult optimal = BruteForceVerifier.FindOptimal(orders);
-            ScheduleResult sjf = sjfScheduler.Schedule(orders);
-            ScheduleResult edf = edfScheduler.Schedule(orders);
+            ScheduleResult spt = sptScheduler.Schedule(orders);
+            ScheduleResult edd = eddScheduler.Schedule(orders);
 
-            Assert.Equal(optimal.OptimalAverageWaitingTime, sjf.AverageWaitingTime, 9);
-            Assert.Equal(optimal.OptimalMaxLateness, edf.MaxLateness);
+            Assert.Equal(optimal.OptimalAverageWaitingTime, spt.AverageWaitingTime, 9);
+            Assert.Equal(optimal.OptimalMaxLateness, edd.MaxLateness);
         }
     }
 

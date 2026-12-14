@@ -18,6 +18,7 @@ public sealed class BenchmarkRunnerTests
             var raw = ReadCsv(Path.Combine(dir, "benchmark_raw.csv"), 7);
             Assert.Equal(6, scaling.Length);
             Assert.Equal(8, quality.Length);
+            Assert.Equal(new[] { "FIFO", "Priority", "SPT", "EDD", "FIFO", "Priority", "SPT", "EDD" }, quality.Select(r => r[2]));
             Assert.Equal(11, raw.Length); // ten measured runs, one skipped row
             Assert.Contains(scaling, r => r[0] == "100" && r[2] == "LinearScanScheduler" && r[5].StartsWith("Skipped"));
             Assert.Contains(raw, r => r[0] == "100" && r[1] == "LinearScanScheduler" && r[4].StartsWith("Skipped") && r[5] == "");

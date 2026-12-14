@@ -51,8 +51,8 @@
             {"sequence": 4, "orderId": "D", "priority": 2, "arrivalTime": 0, "processingTime": 5, "startTime": 12, "finishTime": 17, "waitingTime": 12, "deadline": 6, "lateness": 11, "isLate": true, "statusText": "Trễ"}
           ]
         },
-        "SJF": {
-          "strategy": "SJF",
+        "SPT": {
+          "strategy": "SPT",
           "executionOrder": ["C", "B", "D", "A"],
           "idleGaps": [],
           "totalWaitingTime": 19,
@@ -69,8 +69,8 @@
             {"sequence": 4, "orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 6, "startTime": 11, "finishTime": 17, "waitingTime": 11, "deadline": 15, "lateness": 2, "isLate": true, "statusText": "Trễ"}
           ]
         },
-        "EDF": {
-          "strategy": "EDF",
+        "EDD": {
+          "strategy": "EDD",
           "executionOrder": ["D", "B", "C", "A"],
           "idleGaps": [],
           "totalWaitingTime": 25,
@@ -142,8 +142,8 @@
             {"sequence": 5, "orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "startTime": 19, "finishTime": 21, "waitingTime": 4, "deadline": 18, "lateness": 3, "isLate": true, "statusText": "Trễ"}
           ]
         },
-        "SJF": {
-          "strategy": "SJF",
+        "SPT": {
+          "strategy": "SPT",
           "executionOrder": ["A", "B", "C", "E", "D"],
           "idleGaps": [
             {"freeAt": 11, "resumeAt": 15}
@@ -163,8 +163,8 @@
             {"sequence": 5, "orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "startTime": 17, "finishTime": 21, "waitingTime": 2, "deadline": 20, "lateness": 1, "isLate": true, "statusText": "Trễ"}
           ]
         },
-        "EDF": {
-          "strategy": "EDF",
+        "EDD": {
+          "strategy": "EDD",
           "executionOrder": ["A", "C", "B", "E", "D"],
           "idleGaps": [
             {"freeAt": 11, "resumeAt": 15}
@@ -317,8 +317,8 @@
           {"sequence": 2, "orderId": "B", "priority": 3, "arrivalTime": 0, "processingTime": 5, "startTime": 6, "finishTime": 11, "waitingTime": 6, "deadline": 6, "lateness": 5, "isLate": true, "statusText": "Trễ"}
         ]
       },
-      "EDF": {
-        "strategy": "EDF",
+      "EDD": {
+        "strategy": "EDD",
         "executionOrder": ["A", "B"],
         "idleGaps": [],
         "totalWaitingTime": 6,
@@ -415,8 +415,8 @@
         {"orderId": "R8", "priority": 2, "arrivalTime": 8, "processingTime": 3, "deadline": 80, "description": "", "channel": ""},
         {"orderId": "R9", "priority": 1, "arrivalTime": 9, "processingTime": 2, "deadline": 80, "description": "", "channel": ""}
       ],
-      "SJF": {
-        "strategy": "SJF",
+      "SPT": {
+        "strategy": "SPT",
         "executionOrder": ["R0", "R9", "R8", "R7", "R6", "R5", "R4", "R3", "R2", "R1"],
         "idleGaps": [],
         "totalWaitingTime": 201,
