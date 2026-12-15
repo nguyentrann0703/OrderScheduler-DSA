@@ -8,11 +8,14 @@
     var rows = result.ScheduledOrders;
     var finish = rows[^1].FinishTime;
     var timelineLabels = new List<string>();
+    var idleLabels = new List<string>();
     int previousFinish = 0;
     foreach (var row in rows)
     {
-        if (row.StartTime > previousFinish)
+        if (row.StartTime > previousFinish) {
             timelineLabels.Add($"Bàn rảnh: {previousFinish} đến {row.StartTime} phút");
+            idleLabels.Add($"Rảnh {previousFinish}–{row.StartTime} phút");
+        }
         timelineLabels.Add($"Đơn {row.Order.OrderId}: {row.StartTime} đến {row.FinishTime} phút");
         previousFinish = row.FinishTime;
     }
@@ -32,7 +35,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lập lịch đóng gói · OrderScheduler</title>
-    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/site.css" asp-append-version="true" />
 </head>
 <body>
 <a class="skip" href="#results">Đến kết quả</a>
@@ -49,8 +52,9 @@
     </form>
     <div class="workspace">
         <div class="output-panel" id="results" tabindex="-1">
-            <section class="timeline-panel" aria-labelledby="timeline-title"><div class="section-heading"><h2 id="timeline-title" tabindex="-1">Dòng thời gian</h2><span>@result.StrategyName · @(Model.Method == "heap" ? "Binary Heap" : "Danh sách tuyến tính")</span></div>
-                <div class="sequence" aria-label="Thứ tự xử lý">@for (int i = 0; i < rows.Count; i++) { <strong>@rows[i].Order.OrderId</strong>@if (i < rows.Count - 1) { <span aria-hidden="true">→</span> } }</div>
+            <section class="timeline-panel" aria-labelledby="timeline-title">
+                <p class="run-config"><span id="run-state">Đã chạy</span> · @(Model.Dataset == "dynamic" ? "5 đơn · Đến khác lúc" : "4 đơn · Đến cùng lúc") · @result.StrategyName · @(Model.Method == "heap" ? "Binary Heap" : "Danh sách tuyến tính")</p>
+                <div class="section-heading"><h2 id="timeline-title" tabindex="-1">Dòng thời gian</h2><span>Thời gian: phút</span></div>
                 <div class="timeline-scroll"><div class="timeline" role="img" aria-label="@string.Join("; ", timelineLabels)">
                     <div class="track">@{ int time = 0; }@foreach (var row in rows) {
                         if (row.StartTime > time) { <div class="segment idle" style="width:@Percent(row.StartTime-time)" title="Bàn rảnh: @time–@row.StartTime phút"><b>Rảnh</b><small class="range">@time–@row.StartTime</small><small class="start-time" aria-hidden="true">@time</small></div> }
@@ -59,14 +63,14 @@
                     }</div>
                     <div class="axis"><span class="axis-origin">0</span><span class="mobile-axis-label">Bắt đầu (phút)</span><span>@finish phút</span></div>
                 </div></div>
-                <div class="late-summary">@if (result.LateCount == 0) { <span>Tất cả đơn đúng hạn</span> } else { <span>Trễ hạn:</span>@foreach (var late in rows.Where(r => r.IsLate)) { <span><strong>@late.Order.OrderId +@late.Lateness phút</strong> · hạn @late.Order.Deadline</span> } }</div>
+                <div class="timeline-summary"><span class="idle-summary">@(idleLabels.Count == 0 ? "Không có khoảng rảnh" : string.Join(" · ", idleLabels))</span>@if (result.LateCount == 0) { <span>Tất cả đơn đúng hạn</span> } else { @foreach (var late in rows.Where(r => r.IsLate)) { <span class="late-summary"><strong>@late.Order.OrderId trễ @late.Lateness phút</strong> · hạn @late.Order.Deadline</span> } }</div>
                 <div class="timeline-foot"><span>Một bàn · Không ngắt việc</span><span class="legend"><i aria-hidden="true">!</i> Đơn trễ hạn</span></div>
             </section>
             <section class="metrics" aria-label="Bốn chỉ số tổng hợp">
                 <div><span>Chờ trung bình</span><strong>@Number(result.AverageWaitingTime) <small>phút</small></strong></div>
                 <div><span>Trễ lớn nhất</span><strong>@result.MaxLateness <small>phút</small></strong></div>
                 <div><span>Tổng độ trễ</span><strong>@result.TotalLateness <small>phút</small></strong></div>
-                <div class="metric-accent"><span>Đơn trễ hạn</span><strong>@result.LateCount <small>/ @result.TotalOrders đơn</small></strong></div>
+                <div><span>Đơn trễ hạn</span><strong>@result.LateCount <small>/ @result.TotalOrders đơn</small></strong></div>
             </section>
             <section class="schedule-panel" aria-labelledby="schedule-title"><div class="section-heading"><h2 id="schedule-title">Lịch xử lý</h2><span>Đơn vị: phút</span></div>
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"><table class="schedule-table"><caption class="sr-only">Lịch xử lý theo thứ tự; các thời điểm và độ trễ tính bằng phút</caption><thead><tr><th>#</th><th>Đơn</th><th>Đến</th><th>Bắt đầu</th><th>Hoàn thành</th><th>Chờ</th><th>Hạn</th><th>Trễ</th><th>Trạng thái</th></tr></thead><tbody>
@@ -91,6 +95,7 @@ const displayed = selectors.map(select => select.value);
 const updateButton = () => {
     const changed = selectors.some((select, index) => select.value !== displayed[index]);
     button.firstChild.textContent = changed ? 'Chạy cấu hình mới ' : 'Chạy lập lịch ';
+    document.querySelector('#run-state').textContent = changed ? 'Kết quả cũ' : 'Đã chạy';
 };
 form.addEventListener('change', updateButton);
 window.addEventListener('pageshow', updateButton);
