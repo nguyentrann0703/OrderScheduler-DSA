@@ -51,14 +51,14 @@
         <button type="submit">Chạy lập lịch <span aria-hidden="true">↗</span></button>
     </form>
     <div class="workspace">
-        <div class="output-panel" id="results" tabindex="-1">
+        <div class="output-panel" id="results" tabindex="-1" data-order-dataset="@Model.Dataset">
             <section class="timeline-panel" aria-labelledby="timeline-title">
                 <p class="run-config"><span id="run-state">Đã chạy</span> · @(Model.Dataset == "dynamic" ? "5 đơn · Đến khác lúc" : "4 đơn · Đến cùng lúc") · @result.StrategyName · @(Model.Method == "heap" ? "Binary Heap" : "Danh sách tuyến tính")</p>
                 <div class="section-heading"><h2 id="timeline-title" tabindex="-1">Dòng thời gian</h2><span>Thời gian: phút</span></div>
-                <div class="timeline-scroll"><div class="timeline" role="img" aria-label="@string.Join("; ", timelineLabels)">
+                <div class="timeline-scroll"><div class="timeline" role="group" aria-label="@string.Join("; ", timelineLabels)">
                     <div class="track">@{ int time = 0; }@foreach (var row in rows) {
                         if (row.StartTime > time) { <div class="segment idle" style="width:@Percent(row.StartTime-time)" title="Bàn rảnh: @time–@row.StartTime phút"><b>Rảnh</b><small class="range">@time–@row.StartTime</small><small class="start-time" aria-hidden="true">@time</small></div> }
-                        <div class="segment @Tone(row.Order.OrderId) @(row.IsLate ? "late" : "")" style="width:@Percent(row.Order.ProcessingTime)" title="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText"><b>@row.Order.OrderId</b><small class="range">@row.StartTime–@row.FinishTime</small><small class="start-time" aria-hidden="true">@row.StartTime</small>@if(row.IsLate) { <span class="late-marker" aria-label="Trễ hạn">!</span> }</div>
+                        <div class="segment @Tone(row.Order.OrderId) @(row.IsLate ? "late" : "")" data-order-id="@row.Order.OrderId" tabindex="0" style="width:@Percent(row.Order.ProcessingTime)" aria-label="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText" title="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText"><b>@row.Order.OrderId</b><small class="range">@row.StartTime–@row.FinishTime</small><small class="start-time" aria-hidden="true">@row.StartTime</small>@if(row.IsLate) { <span class="late-marker" aria-label="Trễ hạn">!</span> }</div>
                         time = row.FinishTime;
                     }</div>
                     <div class="axis"><span class="axis-origin">0</span><span class="mobile-axis-label">Bắt đầu (phút)</span><span>@finish phút</span></div>
@@ -74,12 +74,12 @@
             </section>
             <section class="schedule-panel" aria-labelledby="schedule-title"><div class="section-heading"><h2 id="schedule-title">Lịch xử lý</h2><span>Đơn vị: phút</span></div>
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"><table class="schedule-table"><caption class="sr-only">Lịch xử lý theo thứ tự; các thời điểm và độ trễ tính bằng phút</caption><thead><tr><th>#</th><th>Đơn</th><th>Đến</th><th>Bắt đầu</th><th>Hoàn thành</th><th>Chờ</th><th>Hạn</th><th>Trễ</th><th>Trạng thái</th></tr></thead><tbody>
-                @foreach (var row in rows) { <tr><td class="muted">@row.Sequence</td><th><span class="order-label @Tone(row.Order.OrderId)">@row.Order.OrderId</span></th><td>@row.Order.ArrivalTime</td><td>@row.StartTime</td><td>@row.FinishTime</td><td>@row.WaitingTime</td><td>@row.Order.Deadline</td><td class="@(row.IsLate ? "late-number" : "")">@row.Lateness</td><td><span class="status @(row.IsLate ? "status-late" : "")">@(row.IsLate ? "Trễ hạn" : "Đúng hạn")</span></td></tr> }
+                @foreach (var row in rows) { <tr data-order-id="@row.Order.OrderId" tabindex="0"><td class="muted">@row.Sequence</td><th><span class="order-label @Tone(row.Order.OrderId)">@row.Order.OrderId</span></th><td>@row.Order.ArrivalTime</td><td>@row.StartTime</td><td>@row.FinishTime</td><td>@row.WaitingTime</td><td>@row.Order.Deadline</td><td class="@(row.IsLate ? "late-number" : "")">@row.Lateness</td><td><span class="status @(row.IsLate ? "status-late" : "")">@(row.IsLate ? "Trễ hạn" : "Đúng hạn")</span></td></tr> }
                 </tbody></table></div>
             </section>
         </div>
         <section class="input-panel" aria-labelledby="input-title">
-            <div id="input-preview">@await Html.PartialAsync("_InputOrders", Model.Run.Orders)</div>
+            <div id="input-preview" data-order-dataset="@Model.Dataset">@await Html.PartialAsync("_InputOrders", Model.Run.Orders)</div>
             @foreach (var dataset in Model.InputDatasets) {
                 <template id="input-@dataset.Key">@await Html.PartialAsync("_InputOrders", dataset.Value)</template>
             }
@@ -96,10 +96,48 @@ const displayed = selectors.map(select => select.value);
 const dataset = document.querySelector('#dataset');
 const inputPreview = document.querySelector('#input-preview');
 let previewDataset = dataset.value;
+// Keep pointer and keyboard sources independent; a pointer exit must preserve focus.
+let hoveredOrder = null;
+let focusedOrder = null;
+const orderElement = target => target instanceof Element ? target.closest('[data-order-id]') : null;
+const orderKey = element => element?.isConnected
+    ? JSON.stringify([element.closest('[data-order-dataset]')?.dataset.orderDataset, element.dataset.orderId])
+    : null;
+const updateOrderHighlight = () => {
+    const keys = [orderKey(hoveredOrder), orderKey(focusedOrder)].filter(Boolean);
+    document.querySelectorAll('[data-order-id]').forEach(element => {
+        element.classList.toggle('order-linked', keys.includes(orderKey(element)));
+    });
+};
+const clearOrderHighlight = () => {
+    hoveredOrder = focusedOrder = null;
+    updateOrderHighlight();
+};
+document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    hoveredOrder = orderElement(event.target);
+    updateOrderHighlight();
+});
+document.addEventListener('pointerout', event => {
+    if (event.pointerType === 'touch') return;
+    hoveredOrder = orderElement(event.relatedTarget);
+    updateOrderHighlight();
+});
+document.addEventListener('focusin', event => {
+    focusedOrder = orderElement(event.target);
+    updateOrderHighlight();
+});
+document.addEventListener('focusout', event => {
+    focusedOrder = orderElement(event.relatedTarget);
+    updateOrderHighlight();
+});
+window.addEventListener('blur', clearOrderHighlight);
 const updateButton = () => {
     if (dataset.value !== previewDataset) {
+        clearOrderHighlight();
         const template = document.querySelector(`#input-${dataset.value}`);
         inputPreview.replaceChildren(template.content.cloneNode(true));
+        inputPreview.dataset.orderDataset = dataset.value;
         previewDataset = dataset.value;
     }
     const changed = selectors.some((select, index) => select.value !== displayed[index]);
