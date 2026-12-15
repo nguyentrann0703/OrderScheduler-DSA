@@ -27,17 +27,17 @@
             <div class="step-decision">
                 <h4>@(step.Selected is null ? "Bàn rảnh" : $"Chọn đơn {step.Selected.Order.OrderId}")</h4>
                 <p>@step.Explanation</p>
-                @if (step.HeapBeforePop is not null)
-                {
-                    @await Html.PartialAsync("_HeapTree", step)
-                }
                 @if (step.Selected is not null)
                 {
-                    <p class="step-outcome">Xử lý @step.Start–@step.Finish phút · @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút" : "Đúng hạn")</p>
+                    <p class="step-outcome">@step.Selected.Order.OrderId được xử lý từ phút @step.Start đến phút @step.Finish. @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút." : "Đúng hạn.")</p>
                 }
                 else
                 {
                     <p class="step-outcome">Bàn rảnh @step.Start–@step.Finish phút</p>
+                }
+                @if (step.HeapBeforePop is not null)
+                {
+                    @await Html.PartialAsync("_HeapTree", step)
                 }
             </div>
         </div>

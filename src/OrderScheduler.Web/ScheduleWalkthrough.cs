@@ -1,4 +1,5 @@
 using OrderScheduler.Core.Models;
+using OrderScheduler.Core.Comparers;
 
 namespace OrderScheduler.Web;
 
@@ -29,29 +30,7 @@ public static class ScheduleWalkthrough
                 .Where(o => o.ArrivalTime <= row.StartTime && !processed.Contains(o.OrderId))
                 .OrderBy(o => o.OrderId, StringComparer.Ordinal).ToArray();
             var strategy = run.Result.StrategyName;
-            var criterion = strategy switch
-            {
-                "Priority" => "mức ưu tiên nhỏ nhất (1 là cao nhất)",
-                "SPT" => "thời gian đóng gói ngắn nhất",
-                "EDD" => "hạn hoàn thành sớm nhất",
-                _ => "thời điểm đến sớm nhất"
-            };
-            int Key(Order o) => strategy switch
-            {
-                "Priority" => o.Priority,
-                "SPT" => o.ProcessingTime,
-                "EDD" => o.Deadline,
-                _ => o.ArrivalTime
-            };
-            var ties = waiting.Where(o => Key(o) == Key(row.Order)).ToArray();
-            string tie = ties.Length > 1
-                ? ties.Count(o => o.ArrivalTime == row.Order.ArrivalTime) > 1
-                    ? " Cùng tiêu chí và thời điểm đến: phá hòa theo mã đơn (thứ tự từ điển)."
-                    : " Cùng tiêu chí: phá hòa theo thời điểm đến sớm hơn."
-                : "";
-            var explanation = waiting.Length == 1
-                ? $"Chỉ có đơn {row.Order.OrderId} đã đến và chưa xử lý."
-                : $"{strategy}: chọn {criterion}.{tie}";
+            var explanation = Explain(row.Order, waiting, strategy);
             steps.Add(new(row.StartTime, row.FinishTime, row, waiting, explanation)
             {
                 HeapBeforePop = run.HeapSnapshots?[selection],
@@ -62,5 +41,56 @@ public static class ScheduleWalkthrough
             previousFinish = row.FinishTime;
         }
         return steps;
+    }
+
+    private static string Explain(Order selected, IReadOnlyList<Order> waiting, string strategy)
+    {
+        if (waiting.Count == 1)
+            return $"Chỉ có đơn {selected.OrderId} đã đến và chưa xử lý.";
+
+        Comparison<Order> comparison = strategy switch
+        {
+            "Priority" => OrderComparers.HighestPriorityFirst,
+            "SPT" => OrderComparers.ShortestProcessingTime,
+            "EDD" => OrderComparers.EarliestDueDate,
+            _ => OrderComparers.Fifo
+        };
+        // Compare the actual selection with the strongest other waiting candidate.
+        // This does not schedule orders or assume this is the only other candidate.
+        var other = waiting.Where(o => o.OrderId != selected.OrderId)
+            .MinBy(o => o, Comparer<Order>.Create(comparison))!;
+        var a = selected.OrderId;
+        var b = other.OrderId;
+        string? sharedCriterion;
+        switch (strategy)
+        {
+            case "Priority":
+                if (selected.Priority != other.Priority)
+                    return $"{a} có mức ưu tiên {selected.Priority}, cao hơn mức {other.Priority} của {b}.";
+                sharedCriterion = $"mức ưu tiên {selected.Priority}";
+                break;
+            case "SPT":
+                if (selected.ProcessingTime != other.ProcessingTime)
+                    return $"{a} cần {selected.ProcessingTime} phút đóng gói, ngắn hơn {other.ProcessingTime} phút của {b}.";
+                sharedCriterion = $"thời gian đóng gói {selected.ProcessingTime} phút";
+                break;
+            case "EDD":
+                if (selected.Deadline != other.Deadline)
+                    return $"{a} có hạn hoàn thành ở phút {selected.Deadline}, sớm hơn phút {other.Deadline} của {b}.";
+                sharedCriterion = $"hạn hoàn thành ở phút {selected.Deadline}";
+                break;
+            default:
+                sharedCriterion = null;
+                break;
+        }
+
+        if (selected.ArrivalTime != other.ArrivalTime)
+        {
+            var prefix = sharedCriterion is null ? "" : $"{a} và {b} có cùng {sharedCriterion}. ";
+            return $"{prefix}{a} đến ở phút {selected.ArrivalTime}, sớm hơn {b} ở phút {other.ArrivalTime}.";
+        }
+
+        var shared = sharedCriterion is null ? "" : $" và có cùng {sharedCriterion}";
+        return $"{a} và {b} cùng đến ở phút {selected.ArrivalTime}{shared}. Chọn {a} trước theo thứ tự mã đơn.";
     }
 }
