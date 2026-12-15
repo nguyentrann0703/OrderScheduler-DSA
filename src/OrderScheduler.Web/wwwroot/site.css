@@ -787,6 +787,20 @@ tr.order-linked > * {
 .step-detail .heap-caption { font-size:10px; color:var(--muted); margin:6px 0 0 }
 .heap-empty { color:var(--muted) }
 
+/* Native hidden restarts these once when a heap snapshot becomes visible. */
+@media(prefers-reduced-motion:no-preference) {
+    .step-detail .heap-tree { animation:heap-appear 180ms ease-out }
+    .step-detail .heap-root { animation:heap-root-emphasis 180ms ease-out }
+}
+@keyframes heap-appear {
+    from { opacity:.8; transform:translateY(2px) }
+    to { opacity:1; transform:translateY(0) }
+}
+@keyframes heap-root-emphasis {
+    0%,100% { box-shadow:0 0 0 0 transparent }
+    40% { box-shadow:0 0 0 3px rgb(29 78 216 / 22%) }
+}
+
 @media(max-width:480px) {
     .heap-canvas { min-width:calc(var(--heap-leaves) * 68px) }
     .heap-node { width:64px }
