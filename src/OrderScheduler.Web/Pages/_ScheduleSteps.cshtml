@@ -1,5 +1,5 @@
 @model IReadOnlyList<OrderScheduler.Web.ScheduleStep>
-<section id="step-viewer" class="step-viewer" hidden tabindex="0" aria-label="Xem từng bước của kết quả đã chạy" aria-describedby="step-help">
+<section id="step-viewer" class="step-viewer" hidden="@(Context.Request.Query["steps"] != "1")" tabindex="0" aria-label="Tự suy luận từng bước" aria-describedby="step-help">
     <div class="step-navigation">
         <button type="button" id="step-previous" class="secondary-button">← Bước trước</button>
         <span id="step-position" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -8,22 +8,43 @@
     @for (int index = 0; index < Model.Count; index++)
     {
         var step = Model[index];
-        string title = step.Selected is null ? $"Bàn rảnh · {step.Start}–{step.Finish} phút" : $"Phút {step.Start} · Chọn đơn {step.Selected.Order.OrderId}";
-        <div class="step-detail" data-step="@index" data-step-title="@title" hidden>
-            <h3>@title</h3>
-            <p>@step.Explanation</p>
-            @if (step.Selected is not null)
+        <div class="step-detail" data-step="@index" data-step-start="@step.Start" data-step-finish="@step.Finish" hidden>
+            <h3>Phút @step.Start</h3>
+            <p>Đang chờ (theo mã đơn):</p>
+            @if (step.Waiting.Count == 0)
             {
-                <p class="step-waiting-label">Đang chờ tại phút @step.Start (gồm đơn được chọn):</p>
+                <p>Không có đơn đang chờ.</p>
+            }
+            else
+            {
                 <ul class="step-waiting">
                 @foreach (var order in step.Waiting)
                 {
-                    <li data-order-id="@order.OrderId" class="@(order.OrderId == step.Selected.Order.OrderId ? "step-selected-order" : "")"><strong>@order.OrderId</strong><span>Đến @order.ArrivalTime · Ưu tiên @order.Priority · Xử lý @order.ProcessingTime · Hạn @order.Deadline</span>@if (order.OrderId == step.Selected.Order.OrderId) { <em>Được chọn</em> }</li>
+                    <li data-order-id="@order.OrderId"><strong>@order.OrderId</strong><span>Đến @order.ArrivalTime · Ưu tiên @order.Priority · Xử lý @order.ProcessingTime · Hạn @order.Deadline</span></li>
                 }
                 </ul>
-                <p class="step-outcome">Xử lý @step.Start–@step.Finish phút · @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút" : "Đúng hạn")</p>
             }
+            <p class="step-question">Đơn nào được xử lý tiếp theo chiến lược đã chạy? Nếu cần chờ, vì sao và tới phút nào?</p>
+            <div class="step-answer" hidden>
+                <h4>@(step.Selected is null ? "Bàn rảnh" : $"Chọn đơn {step.Selected.Order.OrderId}")</h4>
+                <p>@step.Explanation</p>
+                @if (step.Selected is not null)
+                {
+                    <p class="step-outcome">Xử lý @step.Start–@step.Finish phút · @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút" : "Đúng hạn")</p>
+                }
+                else
+                {
+                    <p class="step-outcome">Bàn rảnh @step.Start–@step.Finish phút</p>
+                }
+            </div>
         </div>
     }
-    <p id="step-help" class="step-help">Vạch dưới timeline: bước đang xem. Khi focus ở đây: ← / → chuyển bước · Home / End đầu / cuối · Esc đóng.</p>
+    <button type="button" id="step-reveal">Hiện đáp án</button>
+    <p id="step-feedback" class="step-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section class="step-history" aria-label="Lịch đã mở đến bước hiện tại">
+        <h3>Lịch đã mở</h3>
+        <p id="step-history-empty">Chưa mở bước nào.</p>
+        <div id="step-history-track" class="track" role="group" aria-label="Các khoảng đã mở" hidden></div>
+    </section>
+    <p id="step-help" class="step-help">Hiện đáp án trước khi tiến. Lùi giữ đáp án đã mở; lịch chỉ hiện đến bước đang xem. Đóng rồi mở lại bắt đầu từ đầu. Khi focus ở đây: ← / → chuyển bước · Home về đầu · End tới bước đã mở cuối · Esc đóng.</p>
 </section>

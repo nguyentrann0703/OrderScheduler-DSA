@@ -4,6 +4,7 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @{
     Layout = null;
+    bool stepMode = Request.Query["steps"] == "1";
     var result = Model.Run.Result;
     var rows = result.ScheduledOrders;
     var finish = rows[^1].FinishTime;
@@ -45,6 +46,7 @@
     @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error Đang hiển thị cấu hình mặc định.</p> }
     <form method="get" class="controls">
         <input type="hidden" name="run" value="1" />
+        <input type="hidden" id="step-mode" name="steps" value="1" disabled="@(!stepMode)" />
         <div class="field"><label for="dataset">Bộ dữ liệu</label><select id="dataset" asp-for="Dataset"><option value="dynamic">5 đơn · Đến khác lúc</option><option value="static">4 đơn · Đến cùng lúc</option></select></div>
         <div class="field"><label for="strategy">Chiến lược</label><select id="strategy" asp-for="Strategy"><option value="fifo">FIFO · Đến trước</option><option value="priority">Priority · Ưu tiên cao</option><option value="spt">SPT · Xử lý ngắn</option><option value="edd">EDD · Hạn sớm</option></select></div>
         <div class="field"><label for="method">Cách cài đặt</label><select id="method" asp-for="Method"><option value="heap">Binary Heap</option><option value="linear">Danh sách tuyến tính</option></select></div>
@@ -55,7 +57,7 @@
             <section class="timeline-panel" aria-labelledby="timeline-title">
                 <p class="run-config"><span id="run-state">Đã chạy</span> · @(Model.Dataset == "dynamic" ? "5 đơn · Đến khác lúc" : "4 đơn · Đến cùng lúc") · @result.StrategyName · @(Model.Method == "heap" ? "Binary Heap" : "Danh sách tuyến tính")</p>
                 <div class="section-heading"><h2 id="timeline-title" tabindex="-1">Dòng thời gian</h2><div class="timeline-tools"><span>Thời gian: phút</span><button type="button" id="step-toggle" class="secondary-button" aria-expanded="false" aria-controls="step-viewer">Từng bước</button></div></div>
-                <div class="timeline-scroll"><div class="timeline" role="group" aria-label="@string.Join("; ", timelineLabels)">
+                <div class="timeline-scroll" data-overview hidden="@stepMode"><div class="timeline" role="group" aria-label="@string.Join("; ", timelineLabels)">
                     <div class="track">@{ int time = 0; int stepIndex = 0; }@foreach (var row in rows) {
                         if (row.StartTime > time) { <div class="segment idle" data-step-segment="@stepIndex" style="width:@Percent(row.StartTime-time)" title="Bàn rảnh: @time–@row.StartTime phút"><b>Rảnh</b><small class="range">@time–@row.StartTime</small><small class="start-time" aria-hidden="true">@time</small></div> stepIndex++; }
                         <div class="segment @Tone(row.Order.OrderId) @(row.IsLate ? "late" : "")" data-step-segment="@stepIndex" data-order-id="@row.Order.OrderId" tabindex="0" style="width:@Percent(row.Order.ProcessingTime)" aria-label="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText" title="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText"><b>@row.Order.OrderId</b><small class="range">@row.StartTime–@row.FinishTime</small><small class="start-time" aria-hidden="true">@row.StartTime</small>@if(row.IsLate) { <span class="late-marker" aria-label="Trễ hạn">!</span> }</div>
@@ -64,17 +66,17 @@
                     }</div>
                     <div class="axis"><span class="axis-origin">0</span><span class="mobile-axis-label">Bắt đầu (phút)</span><span>@finish phút</span></div>
                 </div></div>
-                <div class="timeline-summary"><span class="idle-summary">@(idleLabels.Count == 0 ? "Không có khoảng rảnh" : string.Join(" · ", idleLabels))</span>@if (result.LateCount == 0) { <span>Tất cả đơn đúng hạn</span> } else { @foreach (var late in rows.Where(r => r.IsLate)) { <span class="late-summary"><strong>@late.Order.OrderId trễ @late.Lateness phút</strong> · hạn @late.Order.Deadline</span> } }</div>
-                <div class="timeline-foot"><span>Một bàn · Không ngắt việc</span><span class="legend"><i aria-hidden="true">!</i> Đơn trễ hạn</span></div>
+                <div class="timeline-summary" data-overview hidden="@stepMode"><span class="idle-summary">@(idleLabels.Count == 0 ? "Không có khoảng rảnh" : string.Join(" · ", idleLabels))</span>@if (result.LateCount == 0) { <span>Tất cả đơn đúng hạn</span> } else { @foreach (var late in rows.Where(r => r.IsLate)) { <span class="late-summary"><strong>@late.Order.OrderId trễ @late.Lateness phút</strong> · hạn @late.Order.Deadline</span> } }</div>
+                <div class="timeline-foot" data-overview hidden="@stepMode"><span>Một bàn · Không ngắt việc</span><span class="legend"><i aria-hidden="true">!</i> Đơn trễ hạn</span></div>
                 @await Html.PartialAsync("_ScheduleSteps", OrderScheduler.Web.ScheduleWalkthrough.Build(Model.Run))
             </section>
-            <section class="metrics" aria-label="Bốn chỉ số tổng hợp">
+            <section data-overview hidden="@stepMode" class="metrics" aria-label="Bốn chỉ số tổng hợp">
                 <div><span>Chờ trung bình</span><strong>@Number(result.AverageWaitingTime) <small>phút</small></strong></div>
                 <div><span>Trễ lớn nhất</span><strong>@result.MaxLateness <small>phút</small></strong></div>
                 <div><span>Tổng độ trễ</span><strong>@result.TotalLateness <small>phút</small></strong></div>
                 <div><span>Đơn trễ hạn</span><strong>@result.LateCount <small>/ @result.TotalOrders đơn</small></strong></div>
             </section>
-            <section class="schedule-panel" aria-labelledby="schedule-title"><div class="section-heading"><h2 id="schedule-title">Lịch xử lý</h2><span>Đơn vị: phút</span></div>
+            <section data-overview hidden="@stepMode" class="schedule-panel" aria-labelledby="schedule-title"><div class="section-heading"><h2 id="schedule-title">Lịch xử lý</h2><span>Đơn vị: phút</span></div>
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"><table class="schedule-table"><caption class="sr-only">Lịch xử lý theo thứ tự; các thời điểm và độ trễ tính bằng phút</caption><thead><tr><th>#</th><th>Đơn</th><th>Đến</th><th>Bắt đầu</th><th>Hoàn thành</th><th>Chờ</th><th>Hạn</th><th>Trễ</th><th>Trạng thái</th></tr></thead><tbody>
                 @foreach (var row in rows) { <tr data-order-id="@row.Order.OrderId" tabindex="0"><td class="muted">@row.Sequence</td><th><span class="order-label @Tone(row.Order.OrderId)">@row.Order.OrderId</span></th><td>@row.Order.ArrivalTime</td><td>@row.StartTime</td><td>@row.FinishTime</td><td>@row.WaitingTime</td><td>@row.Order.Deadline</td><td class="@(row.IsLate ? "late-number" : "")">@row.Lateness</td><td><span class="status @(row.IsLate ? "status-late" : "")">@(row.IsLate ? "Trễ hạn" : "Đúng hạn")</span></td></tr> }
                 </tbody></table></div>
