@@ -1,5 +1,5 @@
 @model IReadOnlyList<OrderScheduler.Web.ScheduleStep>
-<section id="step-viewer" class="step-viewer" hidden="@(Context.Request.Query["steps"] != "1")" tabindex="0" aria-label="Tự suy luận từng bước" aria-describedby="step-help">
+<section id="step-viewer" class="step-viewer" hidden="@(Context.Request.Query["steps"] != "1")" tabindex="0" aria-label="Lịch xử lý từng bước" aria-describedby="step-help">
     <div class="step-navigation">
         <button type="button" id="step-previous" class="secondary-button">← Bước trước</button>
         <span id="step-position" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -24,8 +24,7 @@
                 }
                 </ul>
             }
-            <p class="step-question">Đơn nào được xử lý tiếp theo chiến lược đã chạy? Nếu cần chờ, vì sao và tới phút nào?</p>
-            <div class="step-answer" hidden>
+            <div class="step-decision">
                 <h4>@(step.Selected is null ? "Bàn rảnh" : $"Chọn đơn {step.Selected.Order.OrderId}")</h4>
                 <p>@step.Explanation</p>
                 @if (step.Selected is not null)
@@ -39,12 +38,9 @@
             </div>
         </div>
     }
-    <button type="button" id="step-reveal">Hiện đáp án</button>
-    <p id="step-feedback" class="step-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-    <section class="step-history" aria-label="Lịch đã mở đến bước hiện tại">
-        <h3>Lịch đã mở</h3>
-        <p id="step-history-empty">Chưa mở bước nào.</p>
-        <div id="step-history-track" class="track" role="group" aria-label="Các khoảng đã mở" hidden></div>
+    <section class="step-history" aria-label="Lịch đến bước hiện tại">
+        <h3>Lịch đến bước hiện tại</h3>
+        <div id="step-history-track" class="track" role="group" aria-label="Các khoảng đến bước hiện tại"></div>
     </section>
-    <p id="step-help" class="step-help">Hiện đáp án trước khi tiến. Lùi giữ đáp án đã mở; lịch chỉ hiện đến bước đang xem. Đóng rồi mở lại bắt đầu từ đầu. Khi focus ở đây: ← / → chuyển bước · Home về đầu · End tới bước đã mở cuối · Esc đóng.</p>
+    <p id="step-help" class="step-help">Mô tả hiện sẵn; lịch chỉ hiện đến bước đang xem. Đóng rồi mở lại bắt đầu từ đầu. Khi focus ở đây: ← / → chuyển bước · Home về đầu · End tới bước cuối · Esc đóng.</p>
 </section>

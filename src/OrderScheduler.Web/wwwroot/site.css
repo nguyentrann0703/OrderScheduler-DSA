@@ -764,13 +764,10 @@ tr.order-linked > * {
     .step-waiting li { width:100% }
 }
 
-/* Native hidden removes withheld answers and overview from layout and accessibility. */
+/* Native hidden removes inactive steps and overview from layout and accessibility. */
 [hidden] { display:none !important }
 .step-detail h4 { font-size:14px; margin:0 0 8px }
-.step-answer { background:#fff; border-left:3px solid var(--primary); padding:12px 14px; margin:14px 0 }
-.step-feedback { font-size:12px; line-height:1.6; color:var(--muted) }
-#step-reveal { min-width:0; justify-content:center; margin-top:12px }
+.step-decision { background:#fff; border-left:3px solid var(--primary); padding:12px 14px; margin:14px 0 }
 .step-history { border-top:1px solid var(--line); margin-top:16px; padding-top:14px }
 .step-history h3 { font-size:12px; margin:0 0 12px }
-#step-history-empty { font-size:12px; color:var(--muted) }
 .step-history .track { height:66px }
