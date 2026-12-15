@@ -41,9 +41,9 @@ internal static class Program
             "  --demo-dynamic              Ví dụ 5 đơn đến ở các thời điểm khác nhau\n" +
             "  --demo-edge                 Tên gọi cũ của --demo-dynamic\n" +
             "  --compare <csv>             So sánh bốn chiến lược\n" +
-            "  --csv <csv> <chiến lược> <cách giải>\n" +
-            "    Chiến lược: fifo | priority | sjf | edf\n" +
-            "    Cách giải: heap | linear | compare\n" +
+            "  --csv <csv> <chiến lược> <cách cài đặt>\n" +
+            "    Chiến lược: fifo | priority | spt | edd\n" +
+            "    Cách cài đặt: heap | linear | compare\n" +
             "  --benchmark [dir]           Đo thời gian thực thi và xuất CSV + metadata\n" +
             "  --help                      Hướng dẫn, không truyền cờ để mở menu");
     }
@@ -73,10 +73,10 @@ internal static class Program
                     case "4":
                         Console.Write("Đường dẫn CSV: "); string? path = Console.ReadLine();
                         if (path is null) return;
-                        Console.Write("Chiến lược (1: Đến trước làm trước, 2: Ưu tiên cao trước, 3: Xử lý ngắn trước, 4: Hạn sớm trước): ");
+                        Console.Write("Chiến lược (1: FIFO, 2: Priority, 3: SPT, 4: EDD): ");
                         string? strategy = Console.ReadLine();
                         if (strategy is null) return;
-                        Console.Write("Cách giải (1: Heap, 2: Quét tuyến tính, 3: Đối chiếu cả hai): ");
+                        Console.Write("Cách cài đặt (1: Binary Heap, 2: Danh sách tuyến tính, 3: Đối chiếu cả hai): ");
                         string? method = Console.ReadLine();
                         if (method is null) return;
                         path = path.Trim();
@@ -120,13 +120,15 @@ internal static class Program
             case "priority":
                 return SchedulingStrategy.HighestPriorityFirst;
             case "3":
+            case "spt":
             case "sjf":
-                return SchedulingStrategy.ShortestJobFirst;
+                return SchedulingStrategy.ShortestProcessingTime;
             case "4":
+            case "edd":
             case "edf":
-                return SchedulingStrategy.EarliestDeadlineFirst;
+                return SchedulingStrategy.EarliestDueDate;
             default:
-                throw new ArgumentException("Chiến lược phải là fifo, priority, sjf hoặc edf.");
+                throw new ArgumentException("Chiến lược phải là fifo, priority, spt hoặc edd.");
         }
     }
 
@@ -167,20 +169,25 @@ internal static class Program
         var orders = CsvOrderLoader.LoadFromFile(ResolveDataPath(file));
         ConsoleTablePrinter.PrintOrdersTable("Dữ liệu đầu vào", orders);
         var results = new List<ScheduleResult>();
+        var mismatches = new List<string>();
         foreach (var strategy in Enum.GetValues<SchedulingStrategy>())
         {
             var heap = new HeapScheduler(strategy).Schedule(orders);
-            Verify(heap, new LinearScanScheduler(strategy).Schedule(orders));
+            if (!ScheduleComparison.AreEquivalent(heap, new LinearScanScheduler(strategy).Schedule(orders)))
+                mismatches.Add(heap.StrategyName);
             results.Add(heap);
         }
+        if (mismatches.Count > 0)
+            throw new InvalidOperationException($"[{string.Join(", ", mismatches)}] Binary Heap và Danh sách tuyến tính lệch dòng lịch hoặc chỉ số.");
+        Console.WriteLine("Binary Heap và Danh sách tuyến tính: khớp cả lịch và chỉ số của bốn chiến lược.");
         ConsoleTablePrinter.PrintComparisonSummary("So sánh bốn chiến lược", results);
     }
 
     private static void Verify(ScheduleResult heap, ScheduleResult linear)
     {
         if (!ScheduleComparison.AreEquivalent(heap, linear))
-            throw new InvalidOperationException("Heap và quét tuyến tính lệch dòng lịch hoặc chỉ số.");
-        Console.WriteLine($"[{ConsoleTablePrinter.StrategyLabel(heap.StrategyName)}] Heap và quét tuyến tính: khớp mọi dòng và chỉ số.");
+            throw new InvalidOperationException($"[{heap.StrategyName}] Binary Heap và Danh sách tuyến tính lệch dòng lịch hoặc chỉ số.");
+        Console.WriteLine($"[{heap.StrategyName}] Binary Heap và Danh sách tuyến tính: khớp cả lịch và chỉ số.");
     }
 
     private static void RunBenchmark(string outputDir)

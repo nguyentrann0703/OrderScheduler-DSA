@@ -13,6 +13,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderScheduler.Tests", "tests\OrderScheduler.Tests\OrderScheduler.Tests.csproj", "{39A2238E-DB92-499F-BCD7-6F5BD595A6D8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderScheduler.Web", "src\OrderScheduler.Web\OrderScheduler.Web.csproj", "{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,6 +61,18 @@ Global
 		{39A2238E-DB92-499F-BCD7-6F5BD595A6D8}.Release|x64.Build.0 = Release|Any CPU
 		{39A2238E-DB92-499F-BCD7-6F5BD595A6D8}.Release|x86.ActiveCfg = Release|Any CPU
 		{39A2238E-DB92-499F-BCD7-6F5BD595A6D8}.Release|x86.Build.0 = Release|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Debug|x64.Build.0 = Debug|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Debug|x86.Build.0 = Debug|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Release|x64.ActiveCfg = Release|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Release|x64.Build.0 = Release|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Release|x86.ActiveCfg = Release|Any CPU
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -67,5 +81,6 @@ Global
 		{DEA0D983-DDF8-4FCD-8F87-D436A9427139} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{48E5B3E7-8A12-4FE4-8A68-3361013FB598} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{39A2238E-DB92-499F-BCD7-6F5BD595A6D8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{68A596AA-D001-420C-A6C4-FE5C6EA5CFD1} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

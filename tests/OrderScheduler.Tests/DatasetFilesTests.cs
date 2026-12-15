@@ -10,7 +10,10 @@ public sealed class DatasetFilesTests
     internal static string GetDataDirectory()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-            if (Directory.Exists(Path.Combine(dir.FullName, "data"))) return Path.Combine(dir.FullName, "data");
+            // Web references also copy data/ to the test output. CLI smoke tests need
+            // the repository directory, not that copied runtime data directory.
+            if (File.Exists(Path.Combine(dir.FullName, "OrderScheduler.sln")) && Directory.Exists(Path.Combine(dir.FullName, "data")))
+                return Path.Combine(dir.FullName, "data");
         throw new DirectoryNotFoundException("Không tìm thấy data/.");
     }
 
@@ -50,7 +53,7 @@ public sealed class DatasetFilesTests
                 foreach (var row in priority.ScheduledOrders) { if (row.StartTime > prev) jumps++; prev = row.FinishTime; }
                 Assert.True(jumps >= (name.StartsWith("07_") ? 2 : 1));
             }
-            if (name.StartsWith("08_")) Assert.Equal(orders.Count, new HeapScheduler(SchedulingStrategy.EarliestDeadlineFirst).Schedule(orders).LateCount);
+            if (name.StartsWith("08_")) Assert.Equal(orders.Count, new HeapScheduler(SchedulingStrategy.EarliestDueDate).Schedule(orders).LateCount);
             if (name.StartsWith("11_")) Assert.Equal(20, orders.Count);
         }
     }

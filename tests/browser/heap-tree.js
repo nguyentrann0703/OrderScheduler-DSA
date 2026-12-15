@@ -1,0 +1,38 @@
+// Run with Orca eval on dynamic / priority / heap, at desktop and mobile sizes.
+(() => {
+    const get = s => document.querySelector(s);
+    const assert = (ok, message) => { if (!ok) throw new Error(message); };
+    const viewer = get('#step-viewer');
+    if (viewer.hidden) get('#step-toggle').click();
+    viewer.dispatchEvent(new KeyboardEvent('keydown', {key:'Home', bubbles:true}));
+    const detail = () => get('[data-step]:not([hidden])');
+    const ids = () => [...detail().querySelectorAll('.heap-node')].map(n => n.dataset.orderId).join();
+    const key = key => viewer.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles:true, cancelable:true}));
+    assert(ids() === 'A', 'First snapshot contains only A');
+    key('ArrowRight');
+    assert(ids() === 'C,B', 'Minute 5 real array C,B');
+    assert(detail().querySelector('.heap-heading').textContent.includes('Pop → C'), 'Root Pop label');
+    assert(detail().querySelector('.heap-root').textContent.includes('Ưu tiên 1'), 'Strategy key');
+    assert(document.querySelectorAll('.heap-tree').length > 1 && [...document.querySelectorAll('.heap-tree')].filter(n => n.checkVisibility()).length === 1, 'Only current tree visible');
+    const nodes = [...detail().querySelectorAll('.heap-node')];
+    const edge = detail().querySelector('line');
+    assert(edge.getAttribute('x1') === '50%' && edge.getAttribute('x2') === '25%', 'Parent-child array coordinates');
+    assert(nodes[0].getBoundingClientRect().top < nodes[1].getBoundingClientRect().top, 'Child below root');
+    key('ArrowRight'); key('ArrowRight');
+    assert(!detail().querySelector('.heap-tree') && detail().querySelector('.heap-empty').textContent === 'Heap rỗng', 'Idle has empty heap only');
+    key('ArrowRight'); assert(ids() === 'D,E', 'D before E in tie');
+    key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); assert(ids() === 'C,B', 'Back navigation preserves snapshot');
+    const result = get('#results').textContent;
+    const set = (selector, value) => { get(selector).value = value; get(selector).dispatchEvent(new Event('change', {bubbles:true})); };
+    set('#dataset','static'); set('#method','linear'); set('#strategy','edd');
+    assert(ids() === 'C,B', 'Dropdowns preserve executed heap and strategy');
+    assert(get('#run-state').textContent === 'Kết quả cũ', 'Stale result indicated');
+    assert(get('#input-preview').dataset.orderDataset === 'static' && get('#results').dataset.orderDataset === 'dynamic', 'Preview independent from result dataset');
+    nodes[0].dispatchEvent(new PointerEvent('pointerover', {bubbles:true,pointerType:'mouse'}));
+    assert(!get('#input-preview').querySelector('.order-linked'), 'No cross-dataset hover');
+    nodes[0].dispatchEvent(new PointerEvent('pointerout', {bubbles:true,pointerType:'mouse'}));
+    set('#dataset','dynamic'); set('#method','heap'); set('#strategy','priority');
+    assert(get('#run-state').textContent === 'Đã chạy', 'Restore executed config');
+    assert(document.documentElement.scrollWidth <= innerWidth, 'No page horizontal overflow');
+    return 'PASS: real heap tree, root/key/edges, idle, tie, back/forward, hidden future, stale config, preview, dataset hover, no horizontal overflow';
+})();

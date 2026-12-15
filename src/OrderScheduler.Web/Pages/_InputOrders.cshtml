@@ -1,0 +1,8 @@
+@model IReadOnlyList<OrderScheduler.Core.Models.Order>
+<div class="section-heading"><h2 id="input-title">Đơn đầu vào</h2><span>@Model.Count đơn</span></div>
+<p class="note">Thời gian: phút · Ưu tiên 1 cao nhất</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"><table class="input-table"><caption class="sr-only">Dữ liệu mẫu đầu vào; đến, xử lý và hạn tính bằng phút</caption><thead><tr><th>Đơn</th><th>Ưu tiên</th><th>Đến</th><th>Xử lý</th><th>Hạn</th></tr></thead><tbody>
+@foreach (var order in Model) {
+    <tr data-order-id="@order.OrderId" tabindex="0"><th><span class="order-label order-@order.OrderId.ToLowerInvariant()">@order.OrderId</span>@if (!string.IsNullOrWhiteSpace(order.Description)) { <small class="order-description">@order.Description</small> }</th><td>@order.Priority</td><td>@order.ArrivalTime</td><td>@order.ProcessingTime</td><td>@order.Deadline</td></tr>
+}
+</tbody></table></div>

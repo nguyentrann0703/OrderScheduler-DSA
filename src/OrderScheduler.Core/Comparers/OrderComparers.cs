@@ -6,8 +6,8 @@ public enum SchedulingStrategy
 {
     Fifo,
     HighestPriorityFirst,
-    ShortestJobFirst,
-    EarliestDeadlineFirst
+    ShortestProcessingTime,
+    EarliestDueDate
 }
 
 public static class OrderComparers
@@ -31,13 +31,13 @@ public static class OrderComparers
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
     }
 
-    public static int ShortestJobFirst(Order a, Order b)
+    public static int ShortestProcessingTime(Order a, Order b)
     {
         int cmp = a.ProcessingTime.CompareTo(b.ProcessingTime);
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
     }
 
-    public static int EarliestDeadlineFirst(Order a, Order b)
+    public static int EarliestDueDate(Order a, Order b)
     {
         int cmp = a.Deadline.CompareTo(b.Deadline);
         return cmp != 0 ? cmp : CompareTieBreaker(a, b);
@@ -51,10 +51,10 @@ public static class OrderComparers
                 return Fifo;
             case SchedulingStrategy.HighestPriorityFirst:
                 return HighestPriorityFirst;
-            case SchedulingStrategy.ShortestJobFirst:
-                return ShortestJobFirst;
-            case SchedulingStrategy.EarliestDeadlineFirst:
-                return EarliestDeadlineFirst;
+            case SchedulingStrategy.ShortestProcessingTime:
+                return ShortestProcessingTime;
+            case SchedulingStrategy.EarliestDueDate:
+                return EarliestDueDate;
             default:
                 throw new ArgumentOutOfRangeException(nameof(strategy), strategy, "Chiến lược không hợp lệ.");
         }
@@ -68,10 +68,10 @@ public static class OrderComparers
                 return "FIFO";
             case SchedulingStrategy.HighestPriorityFirst:
                 return "Priority";
-            case SchedulingStrategy.ShortestJobFirst:
-                return "SJF";
-            case SchedulingStrategy.EarliestDeadlineFirst:
-                return "EDF";
+            case SchedulingStrategy.ShortestProcessingTime:
+                return "SPT";
+            case SchedulingStrategy.EarliestDueDate:
+                return "EDD";
             default:
                 return strategy.ToString();
         }

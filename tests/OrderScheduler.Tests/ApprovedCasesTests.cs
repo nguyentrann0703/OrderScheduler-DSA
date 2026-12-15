@@ -14,7 +14,7 @@ public sealed class ApprovedCasesTests
         .Select(o => new Order(o.GetProperty("orderId").GetString()!, o.GetProperty("priority").GetInt32(), o.GetProperty("arrivalTime").GetInt32(),
             o.GetProperty("processingTime").GetInt32(), o.GetProperty("deadline").GetInt32(), o.GetProperty("description").GetString(), o.GetProperty("channel").GetString())).ToList();
     internal static string OrderValues(Order o) => $"{o.OrderId}|{o.Priority}|{o.ArrivalTime}|{o.ProcessingTime}|{o.Deadline}|{o.Description}|{o.Channel}";
-    private static SchedulingStrategy Strategy(string name) => name switch { "FIFO" => SchedulingStrategy.Fifo, "Priority" => SchedulingStrategy.HighestPriorityFirst, "SJF" => SchedulingStrategy.ShortestJobFirst, "EDF" => SchedulingStrategy.EarliestDeadlineFirst, _ => throw new ArgumentException(name) };
+    private static SchedulingStrategy Strategy(string name) => name switch { "FIFO" => SchedulingStrategy.Fifo, "Priority" => SchedulingStrategy.HighestPriorityFirst, "SPT" => SchedulingStrategy.ShortestProcessingTime, "EDD" => SchedulingStrategy.EarliestDueDate, _ => throw new ArgumentException(name) };
 
     [Fact]
     public void ApprovedSchedules_AllRowsAndMetricsMatchIndependentAnswers_ExportsRealActualWhenRequested()
@@ -29,7 +29,7 @@ public sealed class ApprovedCasesTests
         }
         foreach (string group in new[] { "cases", "deep" })
             foreach (var fixture in doc.RootElement.GetProperty(group).EnumerateObject())
-                foreach (var expected in fixture.Value.EnumerateObject().Where(p => p.Name is "Priority" or "SJF" or "EDF" or "FIFO"))
+                foreach (var expected in fixture.Value.EnumerateObject().Where(p => p.Name is "Priority" or "SPT" or "EDD" or "FIFO"))
                     RunCase(fixture.Name + "/" + expected.Name, ReadOrders(fixture.Value), expected.Value, actuals);
         string? output = Environment.GetEnvironmentVariable("ORDERSCHEDULER_ACTUAL_PATH");
         if (!string.IsNullOrWhiteSpace(output))
@@ -68,7 +68,7 @@ public sealed class ApprovedCasesTests
             string? reportId = id switch
             {
                 "static_4_orders/Priority" => "KT01", "static_4_orders/FIFO" => "KT02",
-                "static_4_orders/SJF" => "KT03", "static_4_orders/EDF" => "KT04",
+                "static_4_orders/SPT" => "KT03", "static_4_orders/EDD" => "KT04",
                 "dynamic_5_orders/Priority" => "KT05", _ => null
             };
             if (reportId is not null) actuals[reportId + "/" + r.AlgorithmName] = r;

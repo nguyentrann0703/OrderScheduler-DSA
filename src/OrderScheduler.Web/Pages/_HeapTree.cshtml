@@ -1,0 +1,49 @@
+@model OrderScheduler.Web.ScheduleStep
+@using System.Globalization
+@{
+    var heap = Model.HeapBeforePop!;
+    string Number(double n) => n.ToString("0.###", CultureInfo.InvariantCulture);
+    int Level(int i) => (int)Math.Log2(i + 1);
+    double X(int i) { int level = Level(i); return 100.0 * (i - ((1 << level) - 1) + .5) / (1 << level); }
+    string Key(OrderScheduler.Core.Models.Order o) => Model.StrategyName switch {
+        "Priority" => $"Ưu tiên {o.Priority}",
+        "SPT" => $"Xử lý {o.ProcessingTime}′",
+        "EDD" => $"Hạn {o.Deadline}′",
+        _ => $"Đến {o.ArrivalTime}′"
+    };
+}
+@if (heap.Count == 0)
+{
+    <p class="heap-empty">Heap rỗng</p>
+}
+else
+{
+    int levels = Level(heap.Count - 1) + 1;
+    int height = levels * 80 - 20;
+    int leaves = 1 << (levels - 1);
+    <section class="heap-tree" aria-label="Binary Heap ngay trước Pop">
+        <div class="heap-heading"><strong>Heap trước Pop</strong><span>Gốc · Pop → @heap[0].OrderId</span></div>
+        <div class="heap-scroll" tabindex="0" role="group" aria-label="Cây heap theo chỉ số mảng; cuộn ngang nếu cần">
+            <div class="heap-canvas" style="height:@(height)px; --heap-leaves:@leaves">
+                <svg class="heap-edges" width="100%" height="@height" aria-hidden="true" focusable="false">
+                    @for (int i = 1; i < heap.Count; i++)
+                    {
+                        int parent = (i - 1) / 2;
+                        <line x1="@(Number(X(parent)))%" y1="@(Level(parent) * 80 + 27)" x2="@(Number(X(i)))%" y2="@(Level(i) * 80 + 27)" />
+                    }
+                </svg>
+                <ol class="heap-nodes" aria-label="Mảng heap, chỉ số bắt đầu từ 0">
+                    @for (int i = 0; i < heap.Count; i++)
+                    {
+                        var order = heap[i];
+                        string relation = i == 0 ? "gốc, được Pop" : $"con của {heap[(i - 1) / 2].OrderId}";
+                        <li class="heap-node @(i == 0 ? "heap-root" : "") order-@order.OrderId.ToLowerInvariant()" data-heap-index="@i" data-order-id="@order.OrderId" style="left:@(Number(X(i)))%; top:@(Level(i) * 80)px" aria-label="Chỉ số @i: đơn @order.OrderId, @Key(order), @relation">
+                            <strong>@order.OrderId <small>[@i]</small></strong><span>@Key(order)</span>
+                        </li>
+                    }
+                </ol>
+            </div>
+        </div>
+        <p class="heap-caption">Mảng heap · Con trái 2i+1, con phải 2i+2 · Gốc được chọn</p>
+    </section>
+}

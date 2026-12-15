@@ -1,0 +1,50 @@
+@model IReadOnlyList<OrderScheduler.Web.ScheduleStep>
+<section id="step-viewer" class="step-viewer" hidden="@(Context.Request.Query["steps"] != "1")" tabindex="0" aria-label="Lịch xử lý từng bước" aria-describedby="step-help">
+    <div class="step-navigation">
+        <button type="button" id="step-previous" class="secondary-button">← Bước trước</button>
+        <span id="step-position" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="step-next" class="secondary-button">Tiếp →</button>
+    </div>
+    @for (int index = 0; index < Model.Count; index++)
+    {
+        var step = Model[index];
+        <div class="step-detail" data-step="@index" data-step-start="@step.Start" data-step-finish="@step.Finish" hidden>
+            <h3>Phút @step.Start</h3>
+            <p>Đang chờ (theo mã đơn):</p>
+            @if (step.Waiting.Count == 0)
+            {
+                <p>Không có đơn đang chờ.</p>
+            }
+            else
+            {
+                <ul class="step-waiting">
+                @foreach (var order in step.Waiting)
+                {
+                    <li data-order-id="@order.OrderId"><strong>@order.OrderId</strong><span>Đến @order.ArrivalTime · Ưu tiên @order.Priority · Xử lý @order.ProcessingTime · Hạn @order.Deadline</span></li>
+                }
+                </ul>
+            }
+            <div class="step-decision">
+                <h4>@(step.Selected is null ? "Bàn rảnh" : $"Chọn đơn {step.Selected.Order.OrderId}")</h4>
+                <p>@step.Explanation</p>
+                @if (step.Selected is not null)
+                {
+                    <p class="step-outcome">@step.Selected.Order.OrderId được xử lý từ phút @step.Start đến phút @step.Finish. @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút." : "Đúng hạn.")</p>
+                }
+                else
+                {
+                    <p class="step-outcome">Bàn rảnh @step.Start–@step.Finish phút</p>
+                }
+                @if (step.HeapBeforePop is not null)
+                {
+                    @await Html.PartialAsync("_HeapTree", step)
+                }
+            </div>
+        </div>
+    }
+    <section class="step-history" aria-label="Lịch đến bước hiện tại">
+        <h3>Lịch đến bước hiện tại</h3>
+        <div id="step-history-track" class="track" role="group" aria-label="Các khoảng đến bước hiện tại"></div>
+    </section>
+    <p id="step-help" class="step-help">Mô tả hiện sẵn; lịch chỉ hiện đến bước đang xem. Đóng rồi mở lại bắt đầu từ đầu. Khi focus ở đây: ← / → chuyển bước · Home về đầu · End tới bước cuối · Esc đóng.</p>
+</section>
