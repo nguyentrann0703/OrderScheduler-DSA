@@ -91,13 +91,13 @@
     },
     "dynamic_5_orders": {
       "suggestedPath": "data/02_dynamic_5_orders.csv",
-      "csvText": "OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel\nA,4,0,5,12,Đơn thường mở ca,Standard\nB,3,1,2,12,Đơn phụ kiện đến lúc bàn bận,TikTok Shop\nC,1,2,4,9,Đơn VIP đến lúc bàn bận,Shopee Express\nE,2,15,2,18,Đơn chiều cùng mức ưu tiên,Web VIP\nD,2,15,4,20,Đơn chiều cùng mức ưu tiên,Lazada Instant",
+      "csvText": "OrderId,Priority,ArrivalTime,ProcessingTime,Deadline,Description,Channel\nA,4,0,5,12,Đơn thường mở ca,Website\nB,3,1,2,12,Đơn phụ kiện đến lúc bàn bận,TikTok Shop\nC,1,2,4,9,Đơn VIP đến lúc bàn bận,Shopee\nE,2,15,2,18,Đơn chiều cùng mức ưu tiên,Website\nD,2,15,4,20,Đơn chiều cùng mức ưu tiên,Lazada",
       "orders": [
-        {"orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "deadline": 12, "description": "Đơn thường mở ca", "channel": "Standard"},
+        {"orderId": "A", "priority": 4, "arrivalTime": 0, "processingTime": 5, "deadline": 12, "description": "Đơn thường mở ca", "channel": "Website"},
         {"orderId": "B", "priority": 3, "arrivalTime": 1, "processingTime": 2, "deadline": 12, "description": "Đơn phụ kiện đến lúc bàn bận", "channel": "TikTok Shop"},
-        {"orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "deadline": 9, "description": "Đơn VIP đến lúc bàn bận", "channel": "Shopee Express"},
-        {"orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "deadline": 18, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Web VIP"},
-        {"orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "deadline": 20, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Lazada Instant"}
+        {"orderId": "C", "priority": 1, "arrivalTime": 2, "processingTime": 4, "deadline": 9, "description": "Đơn VIP đến lúc bàn bận", "channel": "Shopee"},
+        {"orderId": "E", "priority": 2, "arrivalTime": 15, "processingTime": 2, "deadline": 18, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Website"},
+        {"orderId": "D", "priority": 2, "arrivalTime": 15, "processingTime": 4, "deadline": 20, "description": "Đơn chiều cùng mức ưu tiên", "channel": "Lazada"}
       ],
       "expectedByStrategy": {
         "Priority": {

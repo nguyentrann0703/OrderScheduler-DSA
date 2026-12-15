@@ -97,6 +97,8 @@ Mặc định, demo dùng bộ năm đơn với Priority và Binary Heap. Kết 
 
 ## Kiểm thử
 
+12 ca kiểm thử trong Bảng 7.1 của báo cáo được chạy cho cả hai phương án lập lịch bằng [ApprovedCasesTests.cs](tests/OrderScheduler.Tests/ApprovedCasesTests.cs). Dữ liệu và kết quả kỳ vọng của các ca được lưu trong [ApprovedExpected.json](tests/OrderScheduler.Tests/ApprovedExpected.json).
+
 Bộ kiểm thử tự động bao phủ ba nhóm sau.
 
 - **CSV.** Kiểm tra dữ liệu hợp lệ và không hợp lệ, đọc UTF-8 có BOM, ghi dữ liệu rồi đọc lại để đối chiếu.
