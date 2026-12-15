@@ -1,0 +1,29 @@
+@model IReadOnlyList<OrderScheduler.Web.ScheduleStep>
+<section id="step-viewer" class="step-viewer" hidden tabindex="0" aria-label="Xem từng bước của kết quả đã chạy" aria-describedby="step-help">
+    <div class="step-navigation">
+        <button type="button" id="step-previous" class="secondary-button">← Bước trước</button>
+        <span id="step-position" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="step-next" class="secondary-button">Tiếp →</button>
+    </div>
+    @for (int index = 0; index < Model.Count; index++)
+    {
+        var step = Model[index];
+        string title = step.Selected is null ? $"Bàn rảnh · {step.Start}–{step.Finish} phút" : $"Phút {step.Start} · Chọn đơn {step.Selected.Order.OrderId}";
+        <div class="step-detail" data-step="@index" data-step-title="@title" hidden>
+            <h3>@title</h3>
+            <p>@step.Explanation</p>
+            @if (step.Selected is not null)
+            {
+                <p class="step-waiting-label">Đang chờ tại phút @step.Start (gồm đơn được chọn):</p>
+                <ul class="step-waiting">
+                @foreach (var order in step.Waiting)
+                {
+                    <li data-order-id="@order.OrderId" class="@(order.OrderId == step.Selected.Order.OrderId ? "step-selected-order" : "")"><strong>@order.OrderId</strong><span>Đến @order.ArrivalTime · Ưu tiên @order.Priority · Xử lý @order.ProcessingTime · Hạn @order.Deadline</span>@if (order.OrderId == step.Selected.Order.OrderId) { <em>Được chọn</em> }</li>
+                }
+                </ul>
+                <p class="step-outcome">Xử lý @step.Start–@step.Finish phút · @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút" : "Đúng hạn")</p>
+            }
+        </div>
+    }
+    <p id="step-help" class="step-help">Vạch dưới timeline: bước đang xem. Khi focus ở đây: ← / → chuyển bước · Home / End đầu / cuối · Esc đóng.</p>
+</section>

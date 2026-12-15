@@ -735,3 +735,30 @@ tr.order-linked > * {
         color:#56594f
     }
 }
+
+.timeline-tools { display:flex; align-items:center; gap:14px; font-size:11px; color:var(--muted) }
+.secondary-button { min-width:0; height:36px; padding:0 12px; background:#fff; border:1px solid #c9cbbf; font-size:12px; gap:8px; justify-content:center }
+.secondary-button:hover { background:#f5f4ec }
+.secondary-button:disabled { opacity:.45; cursor:default }
+.step-viewer { border-top:1px solid var(--line); padding:16px 22px; background:#fcfcf8 }
+.step-viewer[hidden],.step-detail[hidden] { display:none }
+.step-viewer:focus-visible { outline-offset:-4px }
+.step-navigation { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#step-position { font-size:11px; color:#56594f; text-align:center; line-height:1.6 }
+.step-detail h3 { font-size:14px; margin:16px 0 8px }
+.step-detail p { font-size:12px; line-height:1.6; margin:8px 0 }
+.step-waiting { list-style:none; padding:0; margin:8px 0; display:flex; flex-wrap:wrap; gap:7px }
+.step-waiting li { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:5px; font-size:11px; background:#fff; flex-wrap:wrap }
+.step-waiting .step-selected-order { border-color:#8a742d }
+.step-waiting em { font-size:10px; font-style:normal; color:#655218; font-weight:600 }
+.step-outcome { color:#56594f }
+.step-help { margin:12px 0 0; color:#62665a; font-size:10px; line-height:1.6 }
+.segment.step-current::after { content:""; position:absolute; bottom:0; left:3px; right:3px; height:5px; background:#242620; border-top:1px solid #fff; pointer-events:none }
+@media(max-width:480px) {
+    .timeline-panel .section-heading { flex-direction:row; align-items:center }
+    .timeline-tools { flex-direction:column-reverse; gap:6px; align-items:flex-end }
+    .step-viewer { padding:14px 16px }
+    .step-navigation { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+    #step-position { grid-column:1 / -1; grid-row:1; text-align:left }
+    .step-waiting li { width:100% }
+}

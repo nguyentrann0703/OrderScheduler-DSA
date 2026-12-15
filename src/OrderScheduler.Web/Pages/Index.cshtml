@@ -54,17 +54,19 @@
         <div class="output-panel" id="results" tabindex="-1" data-order-dataset="@Model.Dataset">
             <section class="timeline-panel" aria-labelledby="timeline-title">
                 <p class="run-config"><span id="run-state">Đã chạy</span> · @(Model.Dataset == "dynamic" ? "5 đơn · Đến khác lúc" : "4 đơn · Đến cùng lúc") · @result.StrategyName · @(Model.Method == "heap" ? "Binary Heap" : "Danh sách tuyến tính")</p>
-                <div class="section-heading"><h2 id="timeline-title" tabindex="-1">Dòng thời gian</h2><span>Thời gian: phút</span></div>
+                <div class="section-heading"><h2 id="timeline-title" tabindex="-1">Dòng thời gian</h2><div class="timeline-tools"><span>Thời gian: phút</span><button type="button" id="step-toggle" class="secondary-button" aria-expanded="false" aria-controls="step-viewer">Từng bước</button></div></div>
                 <div class="timeline-scroll"><div class="timeline" role="group" aria-label="@string.Join("; ", timelineLabels)">
-                    <div class="track">@{ int time = 0; }@foreach (var row in rows) {
-                        if (row.StartTime > time) { <div class="segment idle" style="width:@Percent(row.StartTime-time)" title="Bàn rảnh: @time–@row.StartTime phút"><b>Rảnh</b><small class="range">@time–@row.StartTime</small><small class="start-time" aria-hidden="true">@time</small></div> }
-                        <div class="segment @Tone(row.Order.OrderId) @(row.IsLate ? "late" : "")" data-order-id="@row.Order.OrderId" tabindex="0" style="width:@Percent(row.Order.ProcessingTime)" aria-label="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText" title="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText"><b>@row.Order.OrderId</b><small class="range">@row.StartTime–@row.FinishTime</small><small class="start-time" aria-hidden="true">@row.StartTime</small>@if(row.IsLate) { <span class="late-marker" aria-label="Trễ hạn">!</span> }</div>
+                    <div class="track">@{ int time = 0; int stepIndex = 0; }@foreach (var row in rows) {
+                        if (row.StartTime > time) { <div class="segment idle" data-step-segment="@stepIndex" style="width:@Percent(row.StartTime-time)" title="Bàn rảnh: @time–@row.StartTime phút"><b>Rảnh</b><small class="range">@time–@row.StartTime</small><small class="start-time" aria-hidden="true">@time</small></div> stepIndex++; }
+                        <div class="segment @Tone(row.Order.OrderId) @(row.IsLate ? "late" : "")" data-step-segment="@stepIndex" data-order-id="@row.Order.OrderId" tabindex="0" style="width:@Percent(row.Order.ProcessingTime)" aria-label="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText" title="Đơn @row.Order.OrderId: @row.StartTime–@row.FinishTime phút; hạn @row.Order.Deadline; @row.StatusText"><b>@row.Order.OrderId</b><small class="range">@row.StartTime–@row.FinishTime</small><small class="start-time" aria-hidden="true">@row.StartTime</small>@if(row.IsLate) { <span class="late-marker" aria-label="Trễ hạn">!</span> }</div>
+                        stepIndex++;
                         time = row.FinishTime;
                     }</div>
                     <div class="axis"><span class="axis-origin">0</span><span class="mobile-axis-label">Bắt đầu (phút)</span><span>@finish phút</span></div>
                 </div></div>
                 <div class="timeline-summary"><span class="idle-summary">@(idleLabels.Count == 0 ? "Không có khoảng rảnh" : string.Join(" · ", idleLabels))</span>@if (result.LateCount == 0) { <span>Tất cả đơn đúng hạn</span> } else { @foreach (var late in rows.Where(r => r.IsLate)) { <span class="late-summary"><strong>@late.Order.OrderId trễ @late.Lateness phút</strong> · hạn @late.Order.Deadline</span> } }</div>
                 <div class="timeline-foot"><span>Một bàn · Không ngắt việc</span><span class="legend"><i aria-hidden="true">!</i> Đơn trễ hạn</span></div>
+                @await Html.PartialAsync("_ScheduleSteps", OrderScheduler.Web.ScheduleWalkthrough.Build(Model.Run))
             </section>
             <section class="metrics" aria-label="Bốn chỉ số tổng hợp">
                 <div><span>Chờ trung bình</span><strong>@Number(result.AverageWaitingTime) <small>phút</small></strong></div>
@@ -158,4 +160,5 @@ form.addEventListener('submit', () => { button.firstChild.textContent = 'Đang l
     </text>
 }
 </script>
+<script src="/steps.js" asp-append-version="true"></script>
 </body></html>

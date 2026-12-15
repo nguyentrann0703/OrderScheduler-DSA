@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\OrderScheduler.Web\OrderScheduler.Web.csproj" />
     <ProjectReference Include="..\..\src\OrderScheduler.Core\OrderScheduler.Core.csproj" />
     <ProjectReference Include="..\..\src\OrderScheduler.App\OrderScheduler.App.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
