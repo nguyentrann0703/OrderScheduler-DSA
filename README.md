@@ -89,7 +89,7 @@ dotnet run --project src/OrderScheduler.Web -c Release --no-launch-profile --url
 
 Mở [http://127.0.0.1:5180](http://127.0.0.1:5180), chọn bộ dữ liệu mẫu, chiến lược và phương án lập lịch, rồi nhấn **Chạy lập lịch**. Khi đổi bộ dữ liệu, bảng đầu vào cập nhật ngay. Bấm **Chạy lập lịch** để cập nhật kết quả.
 
-Mặc định, demo dùng bộ năm đơn với Priority và Binary Heap. Kết quả là **A → C → B → D → E**, với khoảng bàn rảnh từ phút 11 đến phút 15. Biểu đồ thời gian, bảng lịch và bốn chỉ số tổng hợp lấy kết quả trực tiếp từ `OrderScheduler.Core`. Nút **Từng bước** giải thích từng lần chọn đơn và khoảng bàn rảnh.
+Mặc định, demo dùng bộ năm đơn với Priority và Binary Heap. Kết quả là **A → C → B → D → E**, với khoảng bàn rảnh từ phút 11 đến phút 15. Biểu đồ thời gian, bảng lịch và bốn chỉ số tổng hợp lấy kết quả trực tiếp từ `OrderScheduler.Core`. Nút **Từng bước** hiển thị các đơn đang chờ, lý do chọn đơn tiếp theo và khoảng thời gian bàn đóng gói rảnh nếu có. Khi dùng Binary Heap, giao diện còn hiển thị cây heap ngay trước thao tác `Pop`, với đơn sắp được chọn ở nút gốc.
 
 - Dùng **Tab** để chuyển giữa các điều khiển và **Enter** để chạy lập lịch. Trên màn hình hẹp, có thể cuộn ngang bảng và biểu đồ bằng phím mũi tên khi đã chọn vùng đó.
 - Web demo chỉ dùng hai CSV mẫu được sao chép vào thư mục đầu ra khi build. Demo không có chức năng nhập dữ liệu tùy ý, tài khoản hoặc lưu kết quả.
