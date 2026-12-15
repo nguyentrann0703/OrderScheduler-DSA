@@ -3,7 +3,11 @@ using OrderScheduler.Core.Models;
 namespace OrderScheduler.Web;
 
 public sealed record ScheduleStep(int Start, int Finish, ScheduledOrder? Selected,
-    IReadOnlyList<Order> Waiting, string Explanation);
+    IReadOnlyList<Order> Waiting, string Explanation)
+{
+    public IReadOnlyList<Order>? HeapBeforePop { get; init; }
+    public string StrategyName { get; init; } = "";
+}
 
 // A reading of the completed schedule, not a second scheduling implementation.
 public static class ScheduleWalkthrough
@@ -13,11 +17,13 @@ public static class ScheduleWalkthrough
         var steps = new List<ScheduleStep>();
         var processed = new HashSet<string>(StringComparer.Ordinal);
         int previousFinish = 0;
+        int selection = 0;
         foreach (var row in run.Result.ScheduledOrders)
         {
             if (row.StartTime > previousFinish)
                 steps.Add(new(previousFinish, row.StartTime, null, [],
-                    $"Bàn rảnh vì chưa có đơn chờ. Đơn tiếp theo đến ở phút {row.StartTime}."));
+                    $"Bàn rảnh vì chưa có đơn chờ. Đơn tiếp theo đến ở phút {row.StartTime}.")
+                { HeapBeforePop = run.HeapSnapshots is null ? null : Array.Empty<Order>() });
 
             var waiting = run.Orders
                 .Where(o => o.ArrivalTime <= row.StartTime && !processed.Contains(o.OrderId))
@@ -46,7 +52,12 @@ public static class ScheduleWalkthrough
             var explanation = waiting.Length == 1
                 ? $"Chỉ có đơn {row.Order.OrderId} đã đến và chưa xử lý."
                 : $"{strategy}: chọn {criterion}.{tie}";
-            steps.Add(new(row.StartTime, row.FinishTime, row, waiting, explanation));
+            steps.Add(new(row.StartTime, row.FinishTime, row, waiting, explanation)
+            {
+                HeapBeforePop = run.HeapSnapshots?[selection],
+                StrategyName = strategy
+            });
+            selection++;
             processed.Add(row.Order.OrderId);
             previousFinish = row.FinishTime;
         }

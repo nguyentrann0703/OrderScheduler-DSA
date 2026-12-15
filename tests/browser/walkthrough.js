@@ -22,7 +22,7 @@
     assert(get('#step-previous').disabled && !get('#step-next').disabled, 'Only previous is disabled on first step');
     get('#step-next').click();
     check(5, 'Chọn đơn C', 2);
-    assert([...get('[data-step]:not([hidden])').querySelectorAll('[data-order-id]')].map(el => el.dataset.orderId).join() === 'B,C', 'Minute 5 waiting set is B,C');
+    assert([...get('[data-step]:not([hidden])').querySelectorAll('.step-waiting [data-order-id]')].map(el => el.dataset.orderId).join() === 'B,C', 'Minute 5 waiting set is B,C');
     get('#step-next').click();
     get('#step-next').click();
     check(11, 'Bàn rảnh', 4);

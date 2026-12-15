@@ -27,6 +27,10 @@
             <div class="step-decision">
                 <h4>@(step.Selected is null ? "Bàn rảnh" : $"Chọn đơn {step.Selected.Order.OrderId}")</h4>
                 <p>@step.Explanation</p>
+                @if (step.HeapBeforePop is not null)
+                {
+                    @await Html.PartialAsync("_HeapTree", step)
+                }
                 @if (step.Selected is not null)
                 {
                     <p class="step-outcome">Xử lý @step.Start–@step.Finish phút · @(step.Selected.IsLate ? $"Trễ {step.Selected.Lateness} phút" : "Đúng hạn")</p>

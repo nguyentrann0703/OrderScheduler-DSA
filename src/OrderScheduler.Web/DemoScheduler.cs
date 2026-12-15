@@ -5,7 +5,11 @@ using OrderScheduler.Core.Schedulers;
 
 namespace OrderScheduler.Web;
 
-public sealed record DemoRun(IReadOnlyList<Order> Orders, ScheduleResult Result);
+public sealed record DemoRun(IReadOnlyList<Order> Orders, ScheduleResult Result)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<IReadOnlyList<Order>>? HeapSnapshots { get; init; }
+}
 
 public sealed class DemoScheduler
 {
@@ -37,6 +41,12 @@ public sealed class DemoScheduler
             "linear" => new LinearScanScheduler(selected),
             _ => throw new ArgumentException("Cách cài đặt không hợp lệ.")
         };
+        if (scheduler is HeapScheduler heap)
+        {
+            var snapshots = new List<IReadOnlyList<Order>>();
+            var result = heap.ScheduleWithSnapshots(orders, snapshots.Add);
+            return new DemoRun(orders, result) { HeapSnapshots = snapshots.AsReadOnly() };
+        }
         return new DemoRun(orders, scheduler.Schedule(orders));
     }
 }

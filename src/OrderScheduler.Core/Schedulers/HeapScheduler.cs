@@ -26,6 +26,16 @@ public sealed class HeapScheduler : IScheduler
         : this(OrderComparers.GetComparison(strategy), OrderComparers.GetDisplayName(strategy)) { }
 
     public ScheduleResult Schedule(IReadOnlyList<Order> orders)
+        => ScheduleCore(orders, null);
+
+    // Explicit opt-in: ordinary CLI/benchmark callers allocate no snapshots.
+    public ScheduleResult ScheduleWithSnapshots(IReadOnlyList<Order> orders, Action<IReadOnlyList<Order>> beforePop)
+    {
+        ArgumentNullException.ThrowIfNull(beforePop);
+        return ScheduleCore(orders, beforePop);
+    }
+
+    private ScheduleResult ScheduleCore(IReadOnlyList<Order> orders, Action<IReadOnlyList<Order>>? beforePop)
     {
         ArgumentNullException.ThrowIfNull(orders);
         if (orders.Count == 0)
@@ -46,6 +56,9 @@ public sealed class HeapScheduler : IScheduler
 
             while (nextIdx < arrivals.Count && arrivals[nextIdx].ArrivalTime <= time)
                 readyHeap.Push(arrivals[nextIdx++]);
+
+            if (beforePop is not null)
+                beforePop(Array.AsReadOnly(readyHeap.ToArray()));
 
             var row = new ScheduledOrder(seq++, readyHeap.Pop(), time);
             scheduled.Add(row);
