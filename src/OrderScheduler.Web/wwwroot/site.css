@@ -442,8 +442,8 @@ table th:last-child,table td:last-child {
     padding:5px 7px
 }
 .status-late {
-    background:#f8e9df;
-    color:#843d20
+    background:#f8e3e0;
+    color:#793319
 }
 .late-number {
     color:#843d20;
@@ -716,4 +716,10 @@ footer {
     font-size:11px;
     font-weight:400;
     line-height:1.5
+}
+
+@media(min-width:801px) {
+    .run-config,.section-heading>span,.note,.axis,.timeline-foot,.order-description,.idle {
+        color:#56594f
+    }
 }
