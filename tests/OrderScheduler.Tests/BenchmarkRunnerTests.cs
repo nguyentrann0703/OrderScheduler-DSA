@@ -7,6 +7,44 @@ namespace OrderScheduler.Tests;
 public sealed class BenchmarkRunnerTests
 {
     [Fact]
+    public void RunAll_DefaultProtocolMeasuresThreePriorityRunsPerAlgorithmWithoutTimeCutoff()
+    {
+        // Override only sizes so the default CLI protocol stays cheap to check in the test suite.
+        string dir = Path.Combine(Path.GetTempPath(), $"ordersched default bench {Guid.NewGuid():N}");
+        try
+        {
+            BenchmarkRunner.RunAll(dir, DatasetFilesTests.GetDataDirectory(), scalingSizes: new[] { 100, 500 });
+            var raw = ReadCsv(Path.Combine(dir, "benchmark_raw.csv"), 7);
+            Assert.Equal(12, raw.Length);
+            Assert.Equal(new[]
+            {
+                "100,HeapScheduler", "100,LinearScanScheduler",
+                "500,HeapScheduler", "500,LinearScanScheduler"
+            }, raw.GroupBy(r => $"{r[0]},{r[1]}").Select(g => g.Key));
+            foreach (var group in raw.GroupBy(r => (r[0], r[1])))
+                Assert.Equal(new[] { "1", "2", "3" }, group.Select(r => r[3]));
+            Assert.All(raw, r =>
+            {
+                Assert.Equal("Priority", r[2]);
+                Assert.Equal("OK", r[4]);
+                Assert.Equal("20261215", r[6]);
+            });
+            var scaling = ReadCsv(Path.Combine(dir, "benchmark_scaling.csv"), 13);
+            Assert.All(scaling, r =>
+            {
+                Assert.Equal("Dynamic_Random", r[1]);
+                Assert.Equal("3", r[4]);
+                Assert.Equal("true", r[9]);
+            });
+            using var metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "benchmark_metadata.json")));
+            Assert.Equal(100000, metadata.RootElement.GetProperty("linearScanMaxN").GetInt32());
+            Assert.Equal(JsonValueKind.Null, metadata.RootElement.GetProperty("linearStopThresholdMs").ValueKind);
+            Assert.Equal(new[] { 100, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000 }, BenchmarkRunner.DefaultScalingSizes);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public void RunAll_EmitsEightQualityRowsScalingSkipAndAuditableRawMedians()
     {
         string dir = Path.Combine(Path.GetTempPath(), $"ordersched bench {Guid.NewGuid():N}");

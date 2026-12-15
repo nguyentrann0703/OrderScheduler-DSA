@@ -49,12 +49,14 @@ Demo chỉ sử dụng hai CSV có sẵn, được copy vào output khi build. K
 dotnet run --project src/OrderScheduler.App -c Release -- --benchmark docs/ket-qua-do
 ```
 
-Chỉ đo thời gian thực trôi qua của lời gọi lập lịch bằng Stopwatch, đơn vị ms. Đây không phải thời gian CPU. Sinh dữ liệu, đọc/ghi file và in bảng nằm ngoài vùng đo. Có warm-up và thu gom rác trước từng nhóm đo.
+Chỉ đo thời gian thực trôi qua của lời gọi `Schedule` bằng Stopwatch, đơn vị ms. Đây không phải thời gian CPU. Sinh dữ liệu, đọc/ghi file và in bảng nằm ngoài vùng đo. Warm-up gồm 3 vòng × 40 lần lập lịch mỗi thuật toán trên 300 đơn; trước mỗi nhóm đo chạy thêm 2 lần rồi thu gom rác. Tại mỗi mốc đo Heap trước, sau đó quét tuyến tính trên cùng input.
+
+Mặc định khớp quy trình Bảng 7.2: `Dynamic_Random`, seed `20261215`, chín mốc 100/500/1.000/2.000/5.000/10.000/25.000/50.000/100.000, mỗi thuật toán ba lượt tại mọi mốc, không dừng theo ngưỡng thời gian. Lượt đo mới có thể khác thời gian lịch sử do môi trường chạy; hãy chọn thư mục đầu ra mới để giữ nguyên artifact cũ. API `RunAll` vẫn nhận cỡ dữ liệu, giới hạn quét, số lượt và seed truyền tường minh; khi truyền số lượt lớn hơn ba, quét tuyến tính vẫn tối đa ba lượt từ 10.000 đơn.
 
 Đầu ra UTF-8 không BOM:
-- `benchmark_scaling.csv`: Priority, n = 100 đến 100.000, Heap năm lượt mỗi mốc, quét tuyến tính năm lượt khi n < 10.000 và ba lượt từ 10.000. Quét tối đa 25.000 đơn, các mốc bỏ qua có trạng thái rõ. Nếu trung bình một nhóm quét vượt 5.000 ms thì bỏ qua các nhóm quét tiếp theo.
+- `benchmark_scaling.csv`: 18 nhóm Priority (chín mốc × hai thuật toán), mỗi nhóm ba lượt mặc định; đối chiếu cùng lịch và chỉ số tại từng mốc. Giới hạn quét truyền tường minh qua API vẫn xuất trạng thái bỏ qua khi vượt giới hạn đó.
 - `benchmark_quality.csv`: hai CSV mẫu nhân bốn chiến lược, tám hàng chất lượng, không trộn thời gian thực thi.
-- `benchmark_raw.csv`: từng lượt elapsed wall time và trạng thái bỏ qua.
+- `benchmark_raw.csv`: từng lượt elapsed wall time; mặc định đủ 54 lượt OK, không bỏ qua.
 - `benchmark_metadata.json`: seed tái lập nội bộ, SHA, trạng thái source, máy, CPU, RAM, OS, SDK, cấu hình biên dịch và thời điểm đo.
 
 Bộ sinh chỉ tạo dữ liệu Random với seed truyền vào, hỗ trợ lô cùng đến lúc 0. Các kịch bản và CSV ca biên cũ được thay bằng fixture kiểm thử cố định. Kết quả chất lượng chỉ áp dụng cho hai bộ mẫu, không khẳng định một chiến lược luôn tốt nhất cho mọi dữ liệu.

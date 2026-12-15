@@ -26,7 +26,7 @@ public static class BenchmarkRunner
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static BenchmarkSummary RunAll(string outputDir, string dataDir, int[]? scalingSizes = null,
-        int linearScanMaxN = 25000, int repeats = 5, int seed = DefaultSeed)
+        int linearScanMaxN = 100000, int repeats = 3, int seed = DefaultSeed)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDir);
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDir);
@@ -58,7 +58,7 @@ public static class BenchmarkRunner
             ramBytes = OperatingSystem.IsMacOS() ? Command("sysctl", "-n", "hw.memsize") : LinuxValue("/proc/meminfo", "MemTotal"),
             logicalProcessors = Environment.ProcessorCount, sdk = Command("dotnet", "--version"), runtime = RuntimeInformation.FrameworkDescription,
             configuration = Configuration, sizes, linearScanMaxN, heapRuns = repeats,
-            linearRuns = "repeats for n < 10000, min(repeats,3) otherwise", linearStopThresholdMs = 5000,
+            linearRuns = "repeats for n < 10000, min(repeats,3) otherwise", linearStopThresholdMs = (int?)null,
             warmup = "3 rounds x 40 schedules per algorithm on n=300, plus 2 schedules per measured batch",
             timer = "Stopwatch", stopwatchFrequency = Stopwatch.Frequency, stopwatchHighResolution = Stopwatch.IsHighResolution
         };
@@ -79,15 +79,14 @@ public static class BenchmarkRunner
     {
         var sb = new StringBuilder("N,InputType,Algorithm,Strategy,Runs,Status,AvgMs,MedianMs,GrowthVsPrev,MatchesHeap,AvgWaitingTime,LateCount,MaxLateness\n");
         var previous = new Dictionary<string, double>(StringComparer.Ordinal);
-        bool linearExceeded = false;
         foreach (int n in sizes)
         {
             var orders = OrderDataGenerator.Generate(n, seed);
             var heap = Measure(new HeapScheduler(SchedulingStrategy.HighestPriorityFirst), orders, repeats, seed, raw);
             AppendScaling(sb, n, heap.Last, repeats, heap.Avg, heap.Median, previous);
-            if (n > linearScanMaxN || linearExceeded)
+            if (n > linearScanMaxN)
             {
-                string status = n > linearScanMaxN ? "Skipped_MaxN" : "Skipped_TimeLimit";
+                string status = "Skipped_MaxN";
                 sb.Append($"{n},Dynamic_Random,LinearScanScheduler,Priority,0,{status},,,,N/A,,,\n");
                 raw.Append($"{n},LinearScanScheduler,Priority,0,{status},,{seed}\n");
                 continue;
@@ -97,7 +96,6 @@ public static class BenchmarkRunner
             if (!ScheduleComparison.AreEquivalent(heap.Last, linear.Last))
                 throw new InvalidOperationException($"Heap và quét tuyến tính lệch tại n={n}.");
             AppendScaling(sb, n, linear.Last, runs, linear.Avg, linear.Median, previous);
-            if (linear.Avg > 5000) linearExceeded = true;
         }
         return sb.ToString();
     }
