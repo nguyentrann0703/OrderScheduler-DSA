@@ -78,11 +78,12 @@
                 </tbody></table></div>
             </section>
         </div>
-        <section class="input-panel" aria-labelledby="input-title"><div class="section-heading"><h2 id="input-title">Đơn đầu vào</h2><span>@result.TotalOrders đơn</span></div>
-            <p class="note">Thời gian: phút · Ưu tiên 1 cao nhất</p>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"><table class="input-table"><caption class="sr-only">Dữ liệu mẫu đầu vào; đến, xử lý và hạn tính bằng phút</caption><thead><tr><th>Đơn</th><th>Ưu tiên</th><th>Đến</th><th>Xử lý</th><th>Hạn</th></tr></thead><tbody>
-            @foreach (var order in Model.Run.Orders) { <tr><th><span class="order-label @Tone(order.OrderId)">@order.OrderId</span></th><td>@order.Priority</td><td>@order.ArrivalTime</td><td>@order.ProcessingTime</td><td>@order.Deadline</td></tr> }
-            </tbody></table></div><div class="input-foot"><span class="small-label">QUY TẮC CHỌN</span><p>@explanation</p><p class="muted">Chỉ xét đơn đã đến. Xử lý trọn từng đơn.</p></div>
+        <section class="input-panel" aria-labelledby="input-title">
+            <div id="input-preview">@await Html.PartialAsync("_InputOrders", Model.Run.Orders)</div>
+            @foreach (var dataset in Model.InputDatasets) {
+                <template id="input-@dataset.Key">@await Html.PartialAsync("_InputOrders", dataset.Value)</template>
+            }
+            <div class="input-foot"><span class="small-label">QUY TẮC CHỌN</span><p>@explanation</p><p class="muted">Chỉ xét đơn đã đến. Xử lý trọn từng đơn.</p></div>
         </section>
     </div>
     <footer><span>OrderScheduler / Demo đồ án</span><span>Thời gian mô phỏng · phút</span></footer>
@@ -92,7 +93,15 @@ const form = document.querySelector('form');
 const button = form.querySelector('button');
 const selectors = [...form.querySelectorAll('select')];
 const displayed = selectors.map(select => select.value);
+const dataset = document.querySelector('#dataset');
+const inputPreview = document.querySelector('#input-preview');
+let previewDataset = dataset.value;
 const updateButton = () => {
+    if (dataset.value !== previewDataset) {
+        const template = document.querySelector(`#input-${dataset.value}`);
+        inputPreview.replaceChildren(template.content.cloneNode(true));
+        previewDataset = dataset.value;
+    }
     const changed = selectors.some((select, index) => select.value !== displayed[index]);
     button.firstChild.textContent = changed ? 'Chạy cấu hình mới ' : 'Chạy lập lịch ';
     document.querySelector('#run-state').textContent = changed ? 'Kết quả cũ' : 'Đã chạy';

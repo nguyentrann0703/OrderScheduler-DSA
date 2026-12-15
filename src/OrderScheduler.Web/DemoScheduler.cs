@@ -9,7 +9,7 @@ public sealed record DemoRun(IReadOnlyList<Order> Orders, ScheduleResult Result)
 
 public sealed class DemoScheduler
 {
-    public DemoRun Run(string dataset, string strategy, string method)
+    public IReadOnlyList<Order> LoadOrders(string dataset)
     {
         string file = dataset switch
         {
@@ -17,6 +17,12 @@ public sealed class DemoScheduler
             "static" => "01_standard_4_orders.csv",
             _ => throw new ArgumentException("Bộ dữ liệu không hợp lệ.")
         };
+        return CsvOrderLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "data", file));
+    }
+
+    public DemoRun Run(string dataset, string strategy, string method)
+    {
+        var orders = LoadOrders(dataset);
         var selected = strategy switch
         {
             "fifo" => SchedulingStrategy.Fifo,
@@ -31,7 +37,6 @@ public sealed class DemoScheduler
             "linear" => new LinearScanScheduler(selected),
             _ => throw new ArgumentException("Cách cài đặt không hợp lệ.")
         };
-        var orders = CsvOrderLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "data", file));
         return new DemoRun(orders, scheduler.Schedule(orders));
     }
 }
